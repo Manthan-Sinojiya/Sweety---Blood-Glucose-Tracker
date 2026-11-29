@@ -97,6 +97,8 @@ npm run dev      # Vite dev server on http://localhost:5173
 
 ## Running Tests
 
+### Backend (Jest + Supertest)
+
 ```bash
 cd server
 npm test
@@ -107,8 +109,28 @@ Tests use `TEST_DATABASE_URL` and are isolated from your main DB. The suite cove
 - Auth: register, login, password hashing, duplicate email
 - Validation: all 5 error messages
 - User isolation: B cannot read/edit/delete A's readings
+- Pagination: page size, page 2, invalid params
+- Chart endpoint: monthly daily averages and invalid month format
 - Date-range helpers: month-end, January edge-case, leap-year February
 - Reports: empty state (count 0, null averages), aggregate correctness, rounding to 1 dp
+
+### Frontend (Vitest + React Testing Library)
+
+```bash
+cd client
+npm test
+```
+
+Covers the Home page, Login password toggle, `ReadingForm` validation & API submission, `ReadingList` colour-coded badges, `ReportCard` labels, and `dateLabels` helpers.
+
+---
+
+## Bonus Tasks Completed
+
+- **Pagination on `GET /api/readings`**: supports `?page=1&limit=20` (max `limit=100`, positive integer validation) returning `{ data, pagination: { page, limit, total, totalPages } }`, with Previous / Next controls in the Dashboard.
+- **Monthly Glucose Line Chart**: `GET /api/readings/chart?month=YYYY-MM` returns daily averages for the selected month, rendered with Recharts on the Reports page.
+- **Full-Stack Docker Setup**: `server/Dockerfile`, `client/Dockerfile` (Vite + nginx), and `docker-compose.yml` (`postgres` with healthcheck + named volume, `server`, `client`). Run with `docker compose up --build`.
+- **Frontend Tests**: Vitest + React Testing Library + jest-dom (`cd client && npm test`).
 
 ---
 
@@ -119,6 +141,7 @@ Tests use `TEST_DATABASE_URL` and are isolated from your main DB. The suite cove
 | POST | `/api/auth/register` | No | Create account |
 | POST | `/api/auth/login` | No | Login → JWT |
 | GET | `/api/readings` | ✅ | List readings (`?date=YYYY-MM-DD&page=1&limit=20`) |
+| GET | `/api/readings/chart` | ✅ | Daily average readings for a month (`?month=YYYY-MM`) |
 | POST | `/api/readings` | ✅ | Add reading |
 | PUT | `/api/readings/:id` | ✅ | Update reading |
 | DELETE | `/api/readings/:id` | ✅ | Delete reading |
@@ -156,10 +179,10 @@ All error responses: `{ "message": "..." }`
 
 ### What I'd improve with more time
 
-- **Refresh tokens** – the current JWT is long-lived (7d). A refresh-token flow would improve security.
+- **Redis caching** – cache monthly report aggregates and chart data per user, invalidating on reading create/update/delete.
+- **BullMQ reminders** – background job queues to send gentle meal-time or daily glucose logging reminders.
+- **Doctor role** – read-only clinician accounts where patients can explicitly share their reports.
+- **Refresh tokens** – the current JWT is long-lived (7d); short-lived access tokens with rotating refresh tokens would improve security.
 - **Rate limiting** – add `express-rate-limit` to auth routes to prevent brute-force attacks.
-- **Charts** – a simple line/bar chart (Recharts or Chart.js) on the Reports page would make trends immediately visible.
-- **Pagination UI** – the API supports `?page=&limit=` but the Dashboard UI doesn't yet expose paging controls.
-- **Frontend tests** – Vitest + React Testing Library for form validation and component rendering.
 - **Email verification** – confirm email on register before allowing login.
 - **Proper error boundaries** – React error boundary components for a friendlier crash page.
