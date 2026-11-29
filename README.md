@@ -168,9 +168,11 @@ All error responses: `{ "message": "..." }`
 
 ---
 
-## Security
+## Security & Progress Checklist
 
-See [SECURITY.md](./SECURITY.md) for the full audit and hardening report (bcrypt cost 12, 8+ char alphanumeric passwords, HS256 JWT pinning + startup secret check, strict Zod schemas, `10kb` JSON limit, `helmet`, restricted CORS, `express-rate-limit`, and `401` auto-logout).
+- Security audit & hardening report: [SECURITY.md](./SECURITY.md) (`bcrypt` cost 12, 8+ char alphanumeric passwords, `HS256` JWT pinning + startup secret check, strict Zod schemas, `10kb` JSON limit, `helmet`, restricted CORS, `express-rate-limit`, and `401` auto-logout).
+- Project progress checklist: [CHECKLIST.md](./CHECKLIST.md) (check progress with `cd server && npm run checklist`).
+- SEO deployment note: replace `YOUR_DOMAIN` in `client/public/robots.txt`, `client/public/sitemap.xml`, and `client/index.html` (or set `SITE_URL` in `.env`) before deploying.
 
 ---
 
