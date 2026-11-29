@@ -1,0 +1,164 @@
+# 🍬 Sweety – Blood Glucose Tracker
+
+A clean, full-stack blood glucose tracking app built with **Node.js + Express**, **PostgreSQL**, and **React (Vite)**.
+
+---
+
+## Overview
+
+Sweety lets users log up to four blood-glucose readings per day (morning / after breakfast / after lunch / after dinner), and view daily, month-to-date, and previous-month summaries.
+
+---
+
+## Prerequisites
+
+| Tool       | Version |
+|------------|---------|
+| Node.js    | 18+     |
+| npm        | 9+      |
+| PostgreSQL | 14+     |
+| Docker     | (optional, for the DB) |
+
+---
+
+## Install
+
+```bash
+# 1. Clone
+git clone <repo-url>
+cd sweety
+
+# 2. Install server deps
+cd server && npm install && cd ..
+
+# 3. Install client deps
+cd client && npm install && cd ..
+```
+
+---
+
+## Database Setup
+
+### Option A – Docker (recommended)
+
+```bash
+# Start Postgres + create sweety_test DB
+docker compose up -d
+# Wait ~5 s for postgres_init to run, then:
+```
+
+### Option B – Local Postgres
+
+```bash
+psql -U postgres -c "CREATE USER sweety WITH PASSWORD 'sweety_pass';"
+psql -U postgres -c "CREATE DATABASE sweety OWNER sweety;"
+psql -U postgres -c "CREATE DATABASE sweety_test OWNER sweety;"
+```
+
+### Apply schema
+
+```bash
+cd server
+cp ../.env.example ../.env   # then edit .env with your values
+npm run db:init              # applies schema.sql to DATABASE_URL
+```
+
+### Seed demo data
+
+```bash
+npm run seed
+# Creates demo@sweety.com / Demo@123 with ~45 days of readings
+```
+
+---
+
+## Running the App
+
+### Server (Express API)
+
+```bash
+cd server
+npm run dev      # nodemon, hot-reload on port 4000
+# or
+npm start        # production
+```
+
+### Client (React / Vite)
+
+```bash
+cd client
+npm run dev      # Vite dev server on http://localhost:5173
+```
+
+> The Vite dev server proxies `/api/*` to `http://localhost:4000`, so no CORS issues during development.
+
+---
+
+## Running Tests
+
+```bash
+cd server
+npm test
+```
+
+Tests use `TEST_DATABASE_URL` and are isolated from your main DB. The suite covers:
+
+- Auth: register, login, password hashing, duplicate email
+- Validation: all 5 error messages
+- User isolation: B cannot read/edit/delete A's readings
+- Date-range helpers: month-end, January edge-case, leap-year February
+- Reports: empty state (count 0, null averages), aggregate correctness, rounding to 1 dp
+
+---
+
+## API Endpoints
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/api/auth/register` | No | Create account |
+| POST | `/api/auth/login` | No | Login → JWT |
+| GET | `/api/readings` | ✅ | List readings (`?date=YYYY-MM-DD&page=1&limit=20`) |
+| POST | `/api/readings` | ✅ | Add reading |
+| PUT | `/api/readings/:id` | ✅ | Update reading |
+| DELETE | `/api/readings/:id` | ✅ | Delete reading |
+| GET | `/api/reports` | ✅ | Daily / MTD / Previous month (`?date=YYYY-MM-DD`) |
+| GET | `/api/health` | No | Health check |
+
+All error responses: `{ "message": "..." }`
+
+---
+
+## Demo Credentials
+
+| Field    | Value             |
+|----------|-------------------|
+| Email    | demo@sweety.com   |
+| Password | Demo@123          |
+
+---
+
+## Screenshots
+
+> _Add screenshots here._
+
+---
+
+## Notes & Assumptions
+
+### Assumptions
+
+- **Date handling**: dates use the **server's calendar date** (`new Date().toISOString().slice(0,10)`) and are stored as PostgreSQL `DATE` values in `YYYY-MM-DD` strings. This avoids timezone shifts entirely. The client uses the same `YYYY-MM-DD` local string.
+- **Previous month**: "previous month" means the **full calendar month** before the selected date's month. E.g. selecting any day in November → October 1–31. Selecting any day in January → December 1–31 of the prior year.
+- **Edit rules**: on edit, the existing reading is excluded from duplicate-slot and max-4-per-day checks, so updating a reading's value without changing its slot always succeeds.
+- **Report date in future**: the reports API silently clamps a future `?date=` to today.
+- **Value type**: glucose values are stored as `INTEGER`. Fractional values (e.g. 95.5) are rejected by Zod as not a whole number.
+
+### What I'd improve with more time
+
+- **Refresh tokens** – the current JWT is long-lived (7d). A refresh-token flow would improve security.
+- **Rate limiting** – add `express-rate-limit` to auth routes to prevent brute-force attacks.
+- **Charts** – a simple line/bar chart (Recharts or Chart.js) on the Reports page would make trends immediately visible.
+- **Pagination UI** – the API supports `?page=&limit=` but the Dashboard UI doesn't yet expose paging controls.
+- **Frontend tests** – Vitest + React Testing Library for form validation and component rendering.
+- **Email verification** – confirm email on register before allowing login.
+- **Proper error boundaries** – React error boundary components for a friendlier crash page.
