@@ -128,26 +128,35 @@ a:hover { color: var(--brand-d); }
 .form-actions { display: flex; flex-direction: column; gap: .6rem; margin-top: .25rem; }
 
 /* ── Home page ─────────────────────────────────────────────────────────────── */
-.home-page { display: flex; justify-content: center; padding: 2rem .5rem; }
+.home-page { display: flex; justify-content: center; padding: 2.25rem .5rem; }
 .home-card {
-  width: 100%; max-width: 480px;
-  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
-  padding: 2.25rem 1.75rem; text-align: center;
+  width: 100%; max-width: 520px;
+  background: var(--card); border-radius: 16px; box-shadow: var(--shadow);
+  border: 1px solid #e2e8f0;
+  padding: 2.5rem 2rem; text-align: center;
 }
-.home-logo { font-size: 2.5rem; margin-bottom: .4rem; }
-.home-title { font-size: 2rem; color: var(--teal); margin-bottom: .35rem; }
-.home-tagline { color: var(--muted); font-size: 1.1rem; margin-bottom: 1.5rem; }
+.home-badge {
+  width: 64px; height: 64px; margin: 0 auto .75rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; border-radius: 50%;
+  background: #ccfbf1;
+}
+.home-title { font-size: 2.1rem; color: var(--teal); margin-bottom: .35rem; }
+.home-tagline { color: var(--muted); font-size: 1.15rem; margin-bottom: 1.75rem; }
 .home-benefits {
-  list-style: none; text-align: left;
   display: flex; flex-direction: column; gap: .75rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.75rem; text-align: left;
 }
-.home-benefits li {
-  display: flex; align-items: center; gap: .75rem;
-  font-size: 1.05rem; padding: .75rem 1rem;
-  background: var(--bg); border-radius: var(--radius);
+.benefit-card {
+  display: flex; align-items: center; gap: .9rem;
+  font-size: 1.05rem; font-weight: 500;
+  padding: .9rem 1.1rem;
+  background: var(--bg);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius);
 }
-.benefit-icon { font-size: 1.3rem; flex-shrink: 0; }
+.benefit-icon { font-size: 1.4rem; flex-shrink: 0; }
+.benefit-text { color: var(--text); }
 .home-actions { display: flex; flex-direction: column; gap: .75rem; }
 
 /* ── Auth pages ────────────────────────────────────────────────────────────── */
