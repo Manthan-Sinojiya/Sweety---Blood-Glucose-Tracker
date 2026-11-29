@@ -46,74 +46,90 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-header">
-          <Logo size={42} showText={false} />
-          <h2>Sweety</h2>
-          <p className="auth-tagline">Track your blood sugar easily</p>
-        </div>
+    <div className="auth-shell">
+      <div className="auth-split">
+        <aside className="auth-brand-panel" aria-label="About Sweety">
+          <Logo size={48} showText />
+          <p className="auth-brand-tagline">Track your blood sugar easily</p>
+          <ul className="auth-brand-benefits">
+            <li>🕒 Add up to 4 readings a day</li>
+            <li>📊 See daily and monthly reports</li>
+            <li>🔒 Your data is private</li>
+          </ul>
+        </aside>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-row">
-            <label htmlFor="register-name">Name</label>
-            <input
-              id="register-name"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              required
-            />
+        <div className="auth-card">
+          <div className="auth-mobile-logo">
+            <Logo size={36} showText />
           </div>
+          <h1 className="auth-title">Create account</h1>
 
-          <div className="form-row">
-            <label htmlFor="register-email">Email</label>
-            <input
-              id="register-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-            />
-          </div>
-
-          <div className="form-row">
-            <label htmlFor="register-password">Password (at least 6 characters)</label>
-            <div className="password-field">
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="auth-form-row">
+              <label htmlFor="register-name">Name</label>
               <input
-                id="register-password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Choose a password"
+                id="register-name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
                 required
               />
-              <button
-                type="button"
-                className="btn-toggle-pw"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
             </div>
-          </div>
 
-          {error && <div className="form-error" role="alert">{error}</div>}
+            <div className="auth-form-row">
+              <label htmlFor="register-email">Email</label>
+              <input
+                id="register-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+              />
+            </div>
 
-          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
-            {loading ? 'Please wait...' : 'Create Account'}
-          </button>
-        </form>
+            <div className="auth-form-row">
+              <label htmlFor="register-password">Password (6+ chars)</label>
+              <div className="password-field">
+                <input
+                  id="register-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Choose a password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn-toggle-pw"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
 
-        <p className="auth-footer">
-          Already have an account? <Link to="/login">Log in</Link>
-        </p>
+            <div className="auth-error-slot" aria-live="polite">
+              {error && <div className="form-error form-error-compact" role="alert">{error}</div>}
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
+              {loading ? 'Please wait...' : 'Create Account'}
+            </button>
+          </form>
+
+          <p className="auth-footer">
+            Already have an account? <Link to="/login">Log in</Link>
+          </p>
+          <p className="auth-back">
+            <Link to="/">← Back to Home</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

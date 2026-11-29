@@ -7,7 +7,7 @@ import Logo from '../components/Logo';
 
 function friendlyAuthError(err) {
   const msg = err.response?.data?.message || '';
-  if (err.response?.status === 401 || /invalid email or password/i.test(msg)) {
+  if (err.response?.status === 401 || /invalid email or password|wrong email or password/i.test(msg)) {
     return 'Wrong email or password.';
   }
   return msg || 'Something went wrong. Please try again.';
@@ -47,61 +47,77 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-header">
-          <Logo size={42} showText={false} />
-          <h2>Sweety</h2>
-          <p className="auth-tagline">Track your blood sugar easily</p>
-        </div>
+    <div className="auth-shell">
+      <div className="auth-split">
+        <aside className="auth-brand-panel" aria-label="About Sweety">
+          <Logo size={48} showText />
+          <p className="auth-brand-tagline">Track your blood sugar easily</p>
+          <ul className="auth-brand-benefits">
+            <li>🕒 Add up to 4 readings a day</li>
+            <li>📊 See daily and monthly reports</li>
+            <li>🔒 Your data is private</li>
+          </ul>
+        </aside>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-row">
-            <label htmlFor="login-email">Email</label>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-            />
+        <div className="auth-card">
+          <div className="auth-mobile-logo">
+            <Logo size={36} showText />
           </div>
+          <h1 className="auth-title">Log in</h1>
 
-          <div className="form-row">
-            <label htmlFor="login-password">Password</label>
-            <div className="password-field">
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="auth-form-row">
+              <label htmlFor="login-email">Email</label>
               <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
                 required
               />
-              <button
-                type="button"
-                className="btn-toggle-pw"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
             </div>
-          </div>
 
-          {error && <div className="form-error" role="alert">{error}</div>}
+            <div className="auth-form-row">
+              <label htmlFor="login-password">Password</label>
+              <div className="password-field">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn-toggle-pw"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
 
-          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
-            {loading ? 'Please wait...' : 'Log In'}
-          </button>
-        </form>
+            <div className="auth-error-slot" aria-live="polite">
+              {error && <div className="form-error form-error-compact" role="alert">{error}</div>}
+            </div>
 
-        <p className="auth-footer">
-          New here? <Link to="/register">Create an account</Link>
-        </p>
+            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
+              {loading ? 'Please wait...' : 'Log In'}
+            </button>
+          </form>
+
+          <p className="auth-footer">
+            New here? <Link to="/register">Create an account</Link>
+          </p>
+          <p className="auth-back">
+            <Link to="/">← Back to Home</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

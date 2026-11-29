@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
@@ -8,10 +8,13 @@ import Dashboard from './pages/Dashboard';
 import Reports from './pages/Reports';
 
 export default function App() {
+  const { pathname } = useLocation();
+  const isAuthPage = pathname === '/login' || pathname === '/register';
+
   return (
     <>
-      <Navbar />
-      <main className="container">
+      {!isAuthPage && <Navbar />}
+      <main className={isAuthPage ? '' : 'container'}>
         <Routes>
           <Route path="/"         element={<Home />} />
           <Route path="/login"    element={<Login />} />
