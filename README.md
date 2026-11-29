@@ -39,13 +39,14 @@ cd client && npm install && cd ..
 
 ## Database Setup
 
-### Option A – Docker (recommended)
+### Option A – Docker (recommended, full stack)
 
 ```bash
-# Start Postgres + create sweety_test DB
-docker compose up -d
-# Wait ~5 s for postgres_init to run, then:
+cp .env.example .env   # set POSTGRES_PASSWORD and JWT_SECRET
+docker compose up --build
 ```
+
+This starts PostgreSQL (with a healthcheck + named volume), the Express API (runs `db:init` automatically), and the React client (served by nginx on `http://localhost:5173`).
 
 ### Option B – Local Postgres
 

@@ -1,30 +1,50 @@
-version: '3.9'
-
 services:
   postgres:
     image: postgres:16-alpine
     container_name: sweety_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER:     sweety
-      POSTGRES_PASSWORD: sweety_pass
-      POSTGRES_DB:       sweety
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - '5432:5432'
     volumes:
       - sweety_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-  # Optional: create the test database automatically
-  postgres_init:
-    image: postgres:16-alpine
-    depends_on: [postgres]
-    restart: 'no'
+  server:
+    build:
+      context: ./server
+    container_name: sweety_server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
-      PGPASSWORD: sweety_pass
-    entrypoint: >
-      sh -c "sleep 3 &&
-        psql -h postgres -U sweety -d sweety -c
-        'CREATE DATABASE sweety_test;' || true"
+      PORT: ${PORT:-4000}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:5173}
+    ports:
+      - '${PORT:-4000}:4000'
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_API_URL: /api
+    container_name: sweety_client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - '5173:80'
 
 volumes:
   sweety_pgdata:
