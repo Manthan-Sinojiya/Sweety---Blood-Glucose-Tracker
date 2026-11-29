@@ -1,6 +1,6 @@
 # Sweety – Project Progress & Security Checklist
 
-**Progress:** 44/49 complete (90%)
+**Progress:** 45/49 complete (92%)
 
 ## 1. Required Features
 - [x] Register (`POST /api/auth/register`) — Status: Done | Notes: Lowercases email, 8+ char alphanumeric password
@@ -32,7 +32,7 @@
 ## 4. Testing & Build
 - [x] Server tests pass — Status: Done | Notes: 5/5 suites, 41/41 tests passed (91.58% statement coverage)
 - [x] Client tests pass — Status: Done | Notes: 2/2 files, 19/19 tests passed
-- [ ] Client build has no warnings — Status: Partial | Notes: `vite build` succeeds with 0 errors; emits >500 kB chunk warning due to Recharts
+- [x] Client build has no warnings — Status: Done | Notes: `vite build` succeeds with 0 chunk warnings (`vendor` 162 kB, `charts` 425 kB, lazy routes)
 - [ ] No browser console errors — Status: Pending | Notes: Chrome remote debugging (`DevToolsActivePort`) not enabled on host
 - [ ] Manual end-to-end browser flow — Status: Pending | Notes: Needs local browser session (`npm run dev` on server & client)
 

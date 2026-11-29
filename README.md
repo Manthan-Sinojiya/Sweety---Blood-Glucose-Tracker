@@ -10,6 +10,47 @@ Sweety lets users log up to four blood-glucose readings per day (morning / after
 
 ---
 
+## Architecture
+
+### Folder Structure
+
+```text
+sweety/
+├── server/src/
+│   ├── config/        # env.js (Zod startup validation), db.js (pg Pool)
+│   ├── constants/     # readings.js (slots, limits, exact messages)
+│   ├── controllers/   # Thin HTTP handlers wrapped in asyncHandler
+│   ├── db/            # schema.sql, migrations/, seed.js
+│   ├── middleware/    # auth.js, validate.js, errorHandler.js
+│   ├── repositories/  # Parameterized SQL queries only
+│   ├── routes/        # Express routers with validate(...) middleware
+│   ├── services/      # Business logic
+│   ├── utils/         # AppError, asyncHandler, date.js
+│   └── validators/    # Zod schemas & domain assertions
+└── client/src/
+    ├── api/           # client.js (Axios + 401 auto-logout), auth.js, readings.js, reports.js
+    ├── components/    # ui/, layout/, readings/, reports/, charts/
+    ├── constants/     # readings.js (mirrored slots, limits, messages)
+    ├── context/       # AuthContext.jsx
+    ├── hooks/         # useAuth, useReadings, useReports, useToast
+    ├── pages/         # Lazy-loaded routes (Home, Login, Register, Dashboard, Reports, NotFound)
+    └── utils/         # date.js, glucose.js
+```
+
+### How to Add a New API Route
+1. Define Zod schemas in `server/src/validators/`.
+2. Add SQL queries in `server/src/repositories/` (parameterized `$1, $2` only).
+3. Add business logic in `server/src/services/` (throw `AppError` on domain errors).
+4. Add a thin `asyncHandler` controller in `server/src/controllers/`.
+5. Wire the route in `server/src/routes/` using `auth` and `validate(...)` middleware, then add tests in `server/tests/`.
+
+### How to Add a New UI Component
+1. Place generic primitives in `client/src/components/ui/` or feature components in `readings/`, `reports/`, or `charts/`.
+2. Put any data-fetching/state logic in `client/src/hooks/` and API calls in `client/src/api/`.
+3. Add CSS classes in `client/src/index.css` (using CSS variables, no inline styles) and add unit tests in `client/src/tests/`.
+
+---
+
 ## Prerequisites
 
 | Tool       | Version |
