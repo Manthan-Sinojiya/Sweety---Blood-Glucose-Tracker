@@ -1,20 +1,23 @@
 // src/pages/Register.jsx
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../api/api';
-import { useAuth } from '../context/AuthContext';
-import Logo from '../components/Logo';
-import PageMeta from '../components/PageMeta';
+import { loginRequest, registerRequest } from '../api/auth';
+import { useAuth } from '../hooks/useAuth';
+import Logo from '../components/ui/Logo';
+import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
+import Input from '../components/ui/Input';
+import PageMeta from '../components/layout/PageMeta';
 
 export default function Register() {
-  const [name,         setName]         = useState('');
-  const [email,        setEmail]        = useState('');
-  const [password,     setPassword]     = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error,        setError]        = useState('');
-  const [loading,      setLoading]      = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
-  const navigate  = useNavigate();
+  const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -35,8 +38,8 @@ export default function Register() {
 
     setLoading(true);
     try {
-      await api.post('/auth/register', { name, email, password });
-      const { data } = await api.post('/auth/login', { email, password });
+      await registerRequest({ name, email, password });
+      const data = await loginRequest({ email, password });
       login(data);
       navigate('/dashboard');
     } catch (err) {
@@ -67,31 +70,29 @@ export default function Register() {
           <h1 className="auth-title">Create account</h1>
 
           <form onSubmit={handleSubmit} noValidate>
-            <div className="auth-form-row">
-              <label htmlFor="register-name">Name</label>
-              <input
-                id="register-name"
-                type="text"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
-                required
-              />
-            </div>
+            <Input
+              id="register-name"
+              label="Name"
+              rowClassName="auth-form-row"
+              type="text"
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              required
+            />
 
-            <div className="auth-form-row">
-              <label htmlFor="register-email">Email</label>
-              <input
-                id="register-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-              />
-            </div>
+            <Input
+              id="register-email"
+              label="Email"
+              rowClassName="auth-form-row"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+            />
 
             <div className="auth-form-row">
               <label htmlFor="register-password">Password (8+ chars, letter &amp; number)</label>
@@ -117,12 +118,12 @@ export default function Register() {
             </div>
 
             <div className="auth-error-slot" aria-live="polite">
-              {error && <div className="form-error form-error-compact" role="alert">{error}</div>}
+              <Alert message={error} compact />
             </div>
 
-            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
+            <Button type="submit" variant="primary" size="lg" block disabled={loading}>
               {loading ? 'Please wait...' : 'Create Account'}
-            </button>
+            </Button>
           </form>
 
           <p className="auth-footer">

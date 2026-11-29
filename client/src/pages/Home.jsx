@@ -1,9 +1,9 @@
 // src/pages/Home.jsx
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import Logo from '../components/Logo';
-import PageMeta from '../components/PageMeta';
+import { useAuth } from '../hooks/useAuth';
+import Logo from '../components/ui/Logo';
+import PageMeta from '../components/layout/PageMeta';
 
 const FEATURES = [
   {
@@ -78,7 +78,6 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* 1. Hero banner */}
       <section id="hero" className="hero-section">
         <div className="landing-inner hero-grid">
           <div className="hero-copy">
@@ -133,7 +132,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. Features */}
       <section id="features" className="landing-section">
         <div className="landing-inner">
           <h2 className="section-title">Everything you need, nothing confusing</h2>
@@ -149,7 +147,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. How it works */}
       <section id="how-it-works" className="landing-section landing-section-alt">
         <div className="landing-inner">
           <h2 className="section-title">How it works</h2>
@@ -165,7 +162,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. About */}
       <section id="about" className="landing-section">
         <div className="landing-inner about-box card">
           <h2 className="section-title">About Sweety</h2>
@@ -178,7 +174,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. FAQ */}
       <section id="faq" className="landing-section landing-section-alt">
         <div className="landing-inner faq-wrap">
           <h2 className="section-title">Common questions</h2>
@@ -204,7 +199,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Final CTA */}
       <section className="cta-banner">
         <div className="landing-inner cta-inner">
           <h2>Start tracking your blood sugar today</h2>
@@ -215,7 +209,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. Footer */}
       <footer className="site-footer">
         <div className="landing-inner footer-inner">
           <div className="footer-brand">

@@ -1,4 +1,4 @@
-// src/components/Skeleton.jsx
+// src/components/ui/Skeleton.jsx
 // Reusable shimmer skeleton primitives and layout-matched presets.
 
 export default function Skeleton({ width = '100%', height = '1rem', radius = '8px', className = '' }) {
@@ -26,7 +26,7 @@ export function ListRowSkeleton({ count = 3 }) {
     <div className="skeleton-list" aria-hidden="true">
       {Array.from({ length: count }).map((_, idx) => (
         <div key={idx} className="reading-item">
-          <div className="reading-info" style={{ flex: 1 }}>
+          <div className="reading-info skeleton-row-info">
             <Skeleton width="45%" height="1rem" />
             <Skeleton width="35%" height="1.5rem" />
           </div>
@@ -44,7 +44,7 @@ export function ChartSkeleton() {
   return (
     <section className="card chart-card" aria-hidden="true">
       <Skeleton width="45%" height="1.4rem" />
-      <div style={{ marginTop: '1rem' }}>
+      <div className="skeleton-chart-body">
         <Skeleton width="100%" height="260px" radius="12px" />
       </div>
     </section>
@@ -56,7 +56,7 @@ export function ReportSkeleton() {
     <div className="report-card card" aria-busy="true">
       <span className="sr-only">Loading…</span>
       <Skeleton width="35%" height="1.5rem" />
-      <div style={{ marginTop: '0.5rem', marginBottom: '1.1rem' }}>
+      <div className="skeleton-report-sub">
         <Skeleton width="45%" height="1rem" />
       </div>
       <div className="report-stats-4">

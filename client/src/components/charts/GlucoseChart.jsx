@@ -1,4 +1,4 @@
-// src/components/MonthlyChart.jsx
+// src/components/charts/GlucoseChart.jsx
 import {
   ResponsiveContainer,
   LineChart,
@@ -8,29 +8,24 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function formatMonthTitle(monthStr) {
-  if (!monthStr) return '';
-  const [y, m] = monthStr.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
-}
+import { formatMonthTitle } from '../../utils/date';
+import Card from '../ui/Card';
+import EmptyState from '../ui/EmptyState';
 
 function formatDayTick(dateStr) {
   if (!dateStr) return '';
   return String(Number(dateStr.split('-')[2]));
 }
 
-export default function MonthlyChart({ month, data }) {
+export default function GlucoseChart({ month, data }) {
   return (
-    <section className="card chart-card" aria-labelledby="monthly-chart-title">
+    <Card as="section" className="chart-card" aria-labelledby="monthly-chart-title">
       <h2 id="monthly-chart-title" className="card-title">
         Daily average — {formatMonthTitle(month)}
       </h2>
 
       {!data || data.length === 0 ? (
-        <p className="empty-state">No readings for this month yet.</p>
+        <EmptyState icon="📈" message="No readings for this month yet." />
       ) : (
         <div className="chart-wrapper">
           <ResponsiveContainer width="100%" height={280}>
@@ -62,6 +57,6 @@ export default function MonthlyChart({ month, data }) {
           </ResponsiveContainer>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

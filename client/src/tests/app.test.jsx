@@ -5,15 +5,15 @@ import { AuthProvider } from '../context/AuthContext';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
-import ProtectedRoute from '../components/ProtectedRoute';
+import ProtectedRoute from '../components/layout/ProtectedRoute';
 import Dashboard from '../pages/Dashboard';
-import ReadingForm from '../components/ReadingForm';
-import ReadingList from '../components/ReadingList';
-import ReportCard from '../components/ReportCard';
-import api from '../api/api';
-import { getDailyTitle, formatFriendlyRange } from '../helpers/dateLabels';
+import ReadingForm from '../components/readings/ReadingForm';
+import ReadingList from '../components/readings/ReadingList';
+import ReportCard from '../components/reports/ReportCard';
+import client from '../api/client';
+import { buildReportLabel, formatFriendlyRange } from '../utils/date';
 
-vi.mock('../api/api', () => ({
+vi.mock('../api/client', () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
@@ -135,11 +135,11 @@ describe('ReportCard', () => {
 
 describe('dateLabels helper', () => {
   it('shows "Today (<date>)" when selected date equals today', () => {
-    expect(getDailyTitle('2026-11-29', '2026-11-29')).toBe('Today (29 Nov 2026)');
+    expect(buildReportLabel('2026-11-29', '2026-11-29')).toBe('Today (29 Nov 2026)');
   });
 
   it('shows plain date without "Today" for past dates', () => {
-    expect(getDailyTitle('2026-11-01', '2026-11-29')).toBe('1 Nov 2026');
+    expect(buildReportLabel('2026-11-01', '2026-11-29')).toBe('1 Nov 2026');
     expect(formatFriendlyRange('2026-11-01', '2026-11-01')).toBe('1 Nov – 1 Nov 2026');
   });
 
@@ -185,7 +185,7 @@ describe('Auth flows and route guards', () => {
   });
 
   it('shows Login error on 401 and redirects to /dashboard on success', async () => {
-    api.post.mockRejectedValueOnce({
+    client.post.mockRejectedValueOnce({
       response: { status: 401, data: { message: 'Wrong email or password.' } },
     });
 
@@ -208,7 +208,7 @@ describe('Auth flows and route guards', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Wrong email or password.');
     });
 
-    api.post.mockResolvedValueOnce({
+    client.post.mockResolvedValueOnce({
       data: { token: 'jwt-ok', user: { id: 1, name: 'Alice', email: 'alice@test.com' } },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
@@ -237,7 +237,7 @@ describe('Auth flows and route guards', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Password must be 8+ chars with a letter and a number.');
 
-    api.post
+    client.post
       .mockResolvedValueOnce({ data: { user: { id: 1, name: 'Alice', email: 'alice@test.com' } } })
       .mockResolvedValueOnce({ data: { token: 'jwt-ok', user: { id: 1, name: 'Alice', email: 'alice@test.com' } } });
 
@@ -259,7 +259,7 @@ describe('Skeleton loaders', () => {
 
     let resolveFetch;
     const pending = new Promise((res) => { resolveFetch = res; });
-    api.get.mockReturnValue(pending);
+    client.get.mockReturnValue(pending);
 
     const { container } = render(
       <MemoryRouter initialEntries={['/dashboard']}>

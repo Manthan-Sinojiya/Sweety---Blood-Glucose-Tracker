@@ -1,14 +1,12 @@
-// src/api/api.js
-// Axios instance that automatically attaches the JWT from localStorage
-// and logs out automatically on 401 Unauthorized responses.
+// src/api/client.js
+// Single Axios instance with JWT token attachment and 401 auto-logout.
 import axios from 'axios';
 
-const api = axios.create({
+const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
 });
 
-// Attach token to every request if available
-api.interceptors.request.use((config) => {
+client.interceptors.request.use((config) => {
   try {
     const raw = localStorage.getItem('sweety_auth');
     if (raw) {
@@ -16,13 +14,12 @@ api.interceptors.request.use((config) => {
       if (token) config.headers.Authorization = `Bearer ${token}`;
     }
   } catch {
-    // ignore
+    // ignore malformed storage
   }
   return config;
 });
 
-// Auto-logout on 401 responses for protected calls
-api.interceptors.response.use(
+client.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
@@ -38,4 +35,4 @@ api.interceptors.response.use(
   },
 );
 
-export default api;
+export default client;

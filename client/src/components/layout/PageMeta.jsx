@@ -1,4 +1,4 @@
-// src/components/PageMeta.jsx
+// src/components/layout/PageMeta.jsx
 // Sets document title and <meta name="robots"> per route.
 import { useEffect } from 'react';
 

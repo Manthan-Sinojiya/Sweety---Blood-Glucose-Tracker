@@ -2,12 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
-import ReadingForm from '../components/ReadingForm';
+import ReadingForm from '../components/readings/ReadingForm';
 import Dashboard from '../pages/Dashboard';
-import api from '../api/api';
-import { todayLocal } from '../helpers/dateLabels';
+import client from '../api/client';
+import { todayLocal } from '../utils/date';
 
-vi.mock('../api/api', () => ({
+vi.mock('../api/client', () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
@@ -84,10 +84,10 @@ describe('ReadingForm validation & submission', () => {
       user: { id: 1, name: 'Test User', email: 'test@example.com' },
     }));
 
-    api.get.mockResolvedValue({
+    client.get.mockResolvedValue({
       data: { data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } },
     });
-    api.post.mockResolvedValue({
+    client.post.mockResolvedValue({
       data: { reading: { id: 10, reading_date: today, slot: 'after_lunch', value: 125 } },
     });
 
@@ -99,14 +99,14 @@ describe('ReadingForm validation & submission', () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => expect(api.get).toHaveBeenCalled());
+    await waitFor(() => expect(client.get).toHaveBeenCalled());
 
     fireEvent.click(screen.getByRole('button', { name: /After lunch/i }));
     fireEvent.change(screen.getByLabelText('Blood sugar (mg/dl)'), { target: { value: '125' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
 
     await waitFor(() => {
-      expect(api.post).toHaveBeenCalledWith('/readings', {
+      expect(client.post).toHaveBeenCalledWith('/readings', {
         date: today,
         slot: 'after_lunch',
         value: 125,

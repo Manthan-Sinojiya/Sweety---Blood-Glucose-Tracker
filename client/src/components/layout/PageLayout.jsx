@@ -1,10 +1,10 @@
-// src/components/AppShell.jsx
+// src/components/layout/PageLayout.jsx
 // App-style layout for authenticated pages: top bar, desktop left sidebar, mobile bottom tab bar.
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import Logo from './Logo';
+import { useAuth } from '../../hooks/useAuth';
+import Logo from '../ui/Logo';
 
-export default function AppShell({ activeTab = 'overview', children }) {
+export default function PageLayout({ activeTab = 'overview', children }) {
   const { auth, logout } = useAuth();
   const navigate = useNavigate();
 

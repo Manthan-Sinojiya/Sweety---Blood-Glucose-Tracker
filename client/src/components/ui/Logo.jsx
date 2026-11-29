@@ -1,9 +1,11 @@
-// src/components/Logo.jsx
-// Reusable Sweety logo with rounded teal/blue blood-drop & pulse icon.
-
+// src/components/ui/Logo.jsx
+/**
+ * Reusable Sweety logo with rounded teal/blue blood-drop & pulse icon.
+ * @param {{ size?: number, showText?: boolean }} props
+ */
 export default function Logo({ size = 34, showText = true }) {
   return (
-    <span className="sweety-logo" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+    <span className="sweety-logo">
       <svg
         width={size}
         height={size}

@@ -1,10 +1,13 @@
 // src/pages/Login.jsx
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../api/api';
-import { useAuth } from '../context/AuthContext';
-import Logo from '../components/Logo';
-import PageMeta from '../components/PageMeta';
+import { loginRequest } from '../api/auth';
+import { useAuth } from '../hooks/useAuth';
+import Logo from '../components/ui/Logo';
+import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
+import Input from '../components/ui/Input';
+import PageMeta from '../components/layout/PageMeta';
 
 function friendlyAuthError(err) {
   const msg = err.response?.data?.message || '';
@@ -15,13 +18,13 @@ function friendlyAuthError(err) {
 }
 
 export default function Login() {
-  const [email,        setEmail]        = useState('');
-  const [password,     setPassword]     = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error,        setError]        = useState('');
-  const [loading,      setLoading]      = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
-  const navigate  = useNavigate();
+  const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -37,7 +40,7 @@ export default function Login() {
 
     setLoading(true);
     try {
-      const { data } = await api.post('/auth/login', { email, password });
+      const data = await loginRequest({ email, password });
       login(data);
       navigate('/dashboard');
     } catch (err) {
@@ -68,18 +71,17 @@ export default function Login() {
           <h1 className="auth-title">Log in</h1>
 
           <form onSubmit={handleSubmit} noValidate>
-            <div className="auth-form-row">
-              <label htmlFor="login-email">Email</label>
-              <input
-                id="login-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-              />
-            </div>
+            <Input
+              id="login-email"
+              label="Email"
+              rowClassName="auth-form-row"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+            />
 
             <div className="auth-form-row">
               <label htmlFor="login-password">Password</label>
@@ -105,12 +107,12 @@ export default function Login() {
             </div>
 
             <div className="auth-error-slot" aria-live="polite">
-              {error && <div className="form-error form-error-compact" role="alert">{error}</div>}
+              <Alert message={error} compact />
             </div>
 
-            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
+            <Button type="submit" variant="primary" size="lg" block disabled={loading}>
               {loading ? 'Please wait...' : 'Log In'}
-            </button>
+            </Button>
           </form>
 
           <p className="auth-footer">

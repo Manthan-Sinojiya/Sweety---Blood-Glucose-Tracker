@@ -1,8 +1,8 @@
-// src/components/Navbar.jsx
+// src/components/layout/Navbar.jsx
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import Logo from './Logo';
+import { useAuth } from '../../hooks/useAuth';
+import Logo from '../ui/Logo';
 
 export default function Navbar() {
   const { auth, logout } = useAuth();
