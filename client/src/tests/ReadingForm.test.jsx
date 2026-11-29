@@ -1,0 +1,118 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AuthProvider } from '../context/AuthContext';
+import ReadingForm from '../components/ReadingForm';
+import Dashboard from '../pages/Dashboard';
+import api from '../api/api';
+import { todayLocal } from '../helpers/dateLabels';
+
+vi.mock('../api/api', () => ({
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+  },
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+});
+
+describe('ReadingForm validation & submission', () => {
+  it('shows "Please enter a glucose value." when value is empty', () => {
+    const onSuccess = vi.fn();
+    render(
+      <ReadingForm
+        selectedDate={todayLocal()}
+        filledSlots={[]}
+        onSuccess={onSuccess}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Please enter a glucose value.');
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it('shows "Value must be between 40 and 600 mg/dl." for 39 and 601', () => {
+    const onSuccess = vi.fn();
+    render(
+      <ReadingForm
+        selectedDate={todayLocal()}
+        filledSlots={[]}
+        onSuccess={onSuccess}
+      />,
+    );
+
+    const input = screen.getByLabelText('Blood sugar (mg/dl)');
+
+    fireEvent.change(input, { target: { value: '39' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Value must be between 40 and 600 mg/dl.');
+
+    fireEvent.change(input, { target: { value: '601' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Value must be between 40 and 600 mg/dl.');
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it('blocks future dates with "Date cannot be in the future."', () => {
+    const onSuccess = vi.fn();
+    render(
+      <ReadingForm
+        selectedDate={todayLocal()}
+        filledSlots={[]}
+        onSuccess={onSuccess}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2099-01-01' } });
+    fireEvent.change(screen.getByLabelText('Blood sugar (mg/dl)'), { target: { value: '110' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Date cannot be in the future.');
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it('calls API with correct data on valid input', async () => {
+    const today = todayLocal();
+    localStorage.setItem('sweety_auth', JSON.stringify({
+      token: 'fake-jwt',
+      user: { id: 1, name: 'Test User', email: 'test@example.com' },
+    }));
+
+    api.get.mockResolvedValue({
+      data: { data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } },
+    });
+    api.post.mockResolvedValue({
+      data: { reading: { id: 10, reading_date: today, slot: 'after_lunch', value: 125 } },
+    });
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <Dashboard />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(api.get).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /After lunch/i }));
+    fireEvent.change(screen.getByLabelText('Blood sugar (mg/dl)'), { target: { value: '125' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith('/readings', {
+        date: today,
+        slot: 'after_lunch',
+        value: 125,
+      });
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Reading saved ✓');
+  });
+});
