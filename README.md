@@ -109,6 +109,7 @@ Tests use `TEST_DATABASE_URL` and are isolated from your main DB. The suite cove
 - Auth: register, login, password hashing, duplicate email
 - Validation: all 5 error messages
 - User isolation: B cannot read/edit/delete A's readings
+- Security: missing/invalid/expired JWT (401), SQLi param rejection (400), strict unknown-field rejection, 10kb body limit (413), auth rate limiting (429)
 - Pagination: page size, page 2, invalid params
 - Chart endpoint: monthly daily averages and invalid month format
 - Date-range helpers: month-end, January edge-case, leap-year February
@@ -121,7 +122,7 @@ cd client
 npm test
 ```
 
-Covers the Home page, Login password toggle, `ReadingForm` validation & API submission, `ReadingList` colour-coded badges, `ReportCard` labels, and `dateLabels` helpers.
+Covers the landing page, Login & Register flows, route guards, `ReadingForm` (all 5 validation rules & API submission), `ReadingList` colour-coded badges, `ReportCard` labels, and `dateLabels` helpers.
 
 ---
 
@@ -163,7 +164,13 @@ All error responses: `{ "message": "..." }`
 
 ## Screenshots
 
-> _Add screenshots here._
+> _Add updated screenshots for: Landing page (`/`), zero-scroll Login/Register, Dashboard, and Reports + Monthly Chart._
+
+---
+
+## Security
+
+See [SECURITY.md](./SECURITY.md) for the full audit and hardening report (bcrypt cost 12, 8+ char alphanumeric passwords, HS256 JWT pinning + startup secret check, strict Zod schemas, `10kb` JSON limit, `helmet`, restricted CORS, `express-rate-limit`, and `401` auto-logout).
 
 ---
 
