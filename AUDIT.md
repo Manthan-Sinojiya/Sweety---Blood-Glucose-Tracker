@@ -1,0 +1,20 @@
+# Sweety – Code Quality & Architecture Audit
+
+This audit reviews both `server/` and `client/` for code structure, reusability, maintainability, and production readiness prior to refactoring.
+
+## Audit Findings
+
+| Area | Problem | Severity | Fix |
+|---|---|---|---|
+| **Backend: Services & SQL** | SQL queries live directly inside `services/` (`auth.service.js`, `readings.service.js`, `reports.service.js`) instead of a dedicated repository layer. | High | Extract `repositories/user.repository.js` and `repositories/reading.repository.js` for SQL only; keep services focused on business rules. |
+| **Backend: Repeated try/catch** | Every controller method (`auth.controller.js`, `readings.controller.js`, `reports.controller.js`) repeats `try { ... } catch (err) { next(err); }`. | Medium | Add `utils/asyncHandler.js` and wrap route handlers cleanly. |
+| **Backend: Error construction** | Services and validators manually mutate `new Error(...)` with `.isValidation` and `.status` properties in multiple places. | Medium | Introduce a reusable `AppError` class (`utils/AppError.js`) with `statusCode`. |
+| **Backend: Validation & Constants** | `reading.validator.js` (156 lines) mixes constants (`SLOT_LABELS`), Zod schemas, business assertions, and error builders; `validate()` is duplicated or called imperatively in controllers. | Medium | Centralise constants in `constants/readings.js`, unify `middleware/validate.js` for body/query/params, and move date helpers to `utils/date.js`. |
+| **Backend: Config & Shutdown** | `server/index.js` has no graceful shutdown (`SIGTERM`/`SIGINT`), `db.js` lacks explicit pool timeouts/max connections, and `env` validation is scattered across `app.js` and `db.js`. | High | Add `config/env.js` (fail-fast Zod env validation), pool timeouts in `config/db.js`, `morgan` request logging, `compression`, and graceful shutdown in `index.js`. |
+| **Frontend: Large monolithic pages** | `Dashboard.jsx` (278 lines) and `Home.jsx` (226 lines) mix data fetching, state orchestration, inline sub-components (`StatBadge`), and large JSX blocks. | High | Extract `hooks/useReadings.js`, `hooks/useReports.js`, `hooks/useToast.js`, `components/ui/*`, `components/readings/*`, `components/reports/*`, and `components/charts/*`. |
+| **Frontend: Duplicated constants & logic** | `SLOT_LABELS` / `SLOT_OPTIONS` and `todayLocal()` are duplicated across `ReadingForm.jsx`, `ReadingList.jsx`, `Reports.jsx`, and `dateLabels.js`; `getReadingLevel` is in `ReadingList.jsx` instead of `utils/`. | High | Centralise in `constants/readings.js`, `utils/glucose.js`, and `utils/date.js`. |
+| **Frontend: API calls in pages** | `Dashboard.jsx`, `Reports.jsx`, `Login.jsx`, and `Register.jsx` call `api.get`/`api.post` directly instead of typed/documented API modules. | Medium | Create `api/client.js`, `api/auth.js`, `api/readings.js`, and `api/reports.js`. |
+| **Frontend: Browser `window.confirm` & inline styles** | `Dashboard.jsx` uses `window.confirm('Are you sure?')`; `Skeleton.jsx` and `Logo.jsx` have small inline `style={{ ... }}` attributes. | Medium | Replace `window.confirm` with an accessible `ConfirmDialog` modal component; move inline styles to CSS classes. |
+| **Frontend: Bundle size & ErrorBoundary** | `vite build` produces a single 687 kB JS chunk (Recharts + all routes eagerly loaded), and there is no top-level React `ErrorBoundary` or `404` page. | High | Add `React.lazy` + `Suspense` route splitting, `ErrorBoundary`, and a friendly `NotFound` page. |
+| **Frontend: Monolithic CSS** | `client/src/index.css` has grown to 1,379 lines in one file. | Medium | Split into `styles/tokens.css`, `styles/base.css`, `styles/components.css`, and `styles/pages.css` (or clean modular imports). |
+| **Tooling & Docs** | No ESLint, Prettier, or `.editorconfig`; inconsistent JSDoc on shared helpers and missing component prop docs. | Medium | Add `.editorconfig`, ESLint + Prettier configs with `lint`, `lint:fix`, and `format` scripts in both `server/` and `client/`, plus JSDoc on helpers and components. |
