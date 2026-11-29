@@ -23,7 +23,7 @@ const readingSchema = z.object({
            .int('Value must be between 40 and 600 mg/dl.')
            .min(40, 'Value must be between 40 and 600 mg/dl.')
            .max(600, 'Value must be between 40 and 600 mg/dl.'),
-});
+}).strict();
 
 /**
  * Validate raw request body for a reading.
@@ -138,10 +138,33 @@ function validateMonth(month) {
   return String(month);
 }
 
+function validateIdParam(id) {
+  if (!/^\d+$/.test(String(id)) || Number(id) < 1) {
+    const err = new Error('Invalid reading id.');
+    err.isValidation = true;
+    err.status = 400;
+    throw err;
+  }
+  return Number(id);
+}
+
+function validateDateQuery(date) {
+  if (date === undefined) return undefined;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+    const err = new Error('Date must be in YYYY-MM-DD format.');
+    err.isValidation = true;
+    err.status = 400;
+    throw err;
+  }
+  return String(date);
+}
+
 module.exports = {
   validateReading,
   validatePagination,
   validateMonth,
+  validateIdParam,
+  validateDateQuery,
   assertNotFuture,
   assertNoDuplicateSlot,
   assertMaxReadingsPerDay,

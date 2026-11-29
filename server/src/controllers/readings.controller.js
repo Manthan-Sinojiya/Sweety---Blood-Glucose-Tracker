@@ -1,10 +1,16 @@
 // src/controllers/readings.controller.js
 const readingsService = require('../services/readings.service');
-const { validateReading, validatePagination, validateMonth } = require('../validators/reading.validator');
+const {
+  validateReading,
+  validatePagination,
+  validateMonth,
+  validateIdParam,
+  validateDateQuery,
+} = require('../validators/reading.validator');
 
 async function list(req, res, next) {
   try {
-    const { date } = req.query;
+    const date = validateDateQuery(req.query.date);
     const { page, limit } = validatePagination(req.query);
     const result = await readingsService.listReadings(req.user.id, {
       date,
@@ -29,10 +35,11 @@ async function create(req, res, next) {
 
 async function update(req, res, next) {
   try {
+    const readingId = validateIdParam(req.params.id);
     const data = validateReading(req.body);
     const reading = await readingsService.updateReading(
       req.user.id,
-      parseInt(req.params.id, 10),
+      readingId,
       data,
     );
     res.json({ reading });
@@ -43,7 +50,8 @@ async function update(req, res, next) {
 
 async function remove(req, res, next) {
   try {
-    await readingsService.deleteReading(req.user.id, parseInt(req.params.id, 10));
+    const readingId = validateIdParam(req.params.id);
+    await readingsService.deleteReading(req.user.id, readingId);
     res.status(204).end();
   } catch (err) {
     next(err);

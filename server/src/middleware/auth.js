@@ -11,7 +11,9 @@ function authMiddleware(req, res, next) {
   const token = authHeader.slice(7); // strip "Bearer "
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ['HS256'],
+    });
     req.user = { id: payload.sub, email: payload.email, name: payload.name };
     next();
   } catch {

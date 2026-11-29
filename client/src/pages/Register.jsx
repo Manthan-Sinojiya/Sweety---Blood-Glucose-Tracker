@@ -27,8 +27,8 @@ export default function Register() {
       setError('Please enter your email.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      setError('Password must be 8+ chars with a letter and a number.');
       return;
     }
 
@@ -92,7 +92,7 @@ export default function Register() {
             </div>
 
             <div className="auth-form-row">
-              <label htmlFor="register-password">Password (6+ chars)</label>
+              <label htmlFor="register-password">Password (8+ chars, letter &amp; number)</label>
               <div className="password-field">
                 <input
                   id="register-password"

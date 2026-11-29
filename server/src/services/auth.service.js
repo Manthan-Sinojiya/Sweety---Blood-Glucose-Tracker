@@ -4,6 +4,8 @@ const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 
 const SALT_ROUNDS = 12;
+// Pre-computed dummy hash so login takes constant time even for unknown emails
+const DUMMY_HASH = '$2b$12$C6UzMDM.H6dfI/f/IKcEeO6q0p5R2W7h3Z8xL5qR6K1x6y7z8A9B2';
 
 /**
  * Register a new user.
@@ -44,10 +46,12 @@ async function login({ email, password }) {
   );
 
   const user = rows[0];
-  const isValid = user && (await bcrypt.compare(password, user.password_hash));
+  const hashToCompare = user ? user.password_hash : DUMMY_HASH;
+  const passwordMatches = await bcrypt.compare(password, hashToCompare);
+  const isValid = Boolean(user && passwordMatches);
 
   if (!isValid) {
-    const err = new Error('Invalid email or password.');
+    const err = new Error('Wrong email or password.');
     err.isValidation = true;
     err.status = 401;
     throw err;
@@ -56,7 +60,10 @@ async function login({ email, password }) {
   const token = jwt.sign(
     { sub: user.id, email: user.email, name: user.name },
     process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' },
+    {
+      algorithm: 'HS256',
+      expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    },
   );
 
   return {

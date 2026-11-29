@@ -3,6 +3,14 @@
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, _req, res, _next) {
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'Request body is too large.' });
+  }
+
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON payload.' });
+  }
+
   // Zod validation errors (thrown as { status, message })
   if (err.isValidation) {
     return res.status(err.status || 400).json({ message: err.message });
