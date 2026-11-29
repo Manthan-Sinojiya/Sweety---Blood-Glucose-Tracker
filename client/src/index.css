@@ -266,3 +266,29 @@ a:hover { text-decoration: underline; }
   background: #d1e7dd; color: #0f5132; border: 1.5px solid #a3cfbb;
   font-size: 1.05rem; font-weight: 600;
 }
+
+/* ── Task 4: Reading level colours, badges, legend ─────────────────────────── */
+.reading-legend {
+  display: flex; flex-wrap: wrap; gap: .75rem 1.25rem;
+  font-size: .92rem; color: var(--muted);
+  margin-bottom: 1rem; padding: .6rem .8rem;
+  background: var(--bg); border-radius: var(--radius);
+}
+.legend-item { display: inline-flex; align-items: center; gap: .4rem; }
+.level-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.level-normal    { background: #15803d; }
+.level-caution   { background: #c2410c; }
+.level-very-high { background: #b91c1c; }
+
+.reading-value-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.level-text-normal    { color: #15803d; }
+.level-text-caution   { color: #c2410c; }
+.level-text-very-high { color: #b91c1c; }
+
+.level-badge {
+  display: inline-block; padding: .15rem .55rem; border-radius: 999px;
+  font-size: .85rem; font-weight: 700;
+}
+.level-badge-normal    { background: #dcfce7; color: #14532d; }
+.level-badge-caution   { background: #ffedd5; color: #7c2d12; }
+.level-badge-very-high { background: #fee2e2; color: #7f1d1d; }
