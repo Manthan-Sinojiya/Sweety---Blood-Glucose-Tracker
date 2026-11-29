@@ -219,3 +219,50 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
 }
 .btn-toggle-pw:hover { border-color: var(--brand); }
+
+/* ── Task 3: Dashboard stack, slot buttons, green save button, toast ───────── */
+.dashboard-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+}
+.dashboard-greeting { font-size: 1.6rem; }
+.dashboard-stack { display: flex; flex-direction: column; gap: 1.5rem; max-width: 640px; margin: 0 auto; }
+.card {
+  background: var(--card); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+.card-title { font-size: 1.25rem; margin-bottom: 1rem; }
+.field-label { font-size: 1rem; font-weight: 600; color: var(--text); }
+.field-hint  { font-size: .95rem; color: var(--muted); }
+.input-big   { font-size: 1.35rem !important; font-weight: 700; padding: .75rem 1rem !important; min-height: 52px; }
+
+.slot-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .25rem;
+}
+@media (max-width: 520px) {
+  .slot-grid { grid-template-columns: 1fr; }
+}
+.slot-btn {
+  display: flex; align-items: center; gap: .6rem;
+  min-height: 52px; padding: .75rem 1rem;
+  border: 2px solid var(--border); border-radius: var(--radius);
+  background: var(--card); color: var(--text);
+  font-size: 1rem; font-weight: 600; cursor: pointer; text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.slot-btn:hover:not(:disabled) { border-color: var(--brand); background: #f0f9ff; }
+.slot-btn.selected { border-color: var(--brand); background: #e0f2fe; }
+.slot-btn.filled   { background: #f1f5f9; color: var(--muted); border-color: var(--border); cursor: not-allowed; opacity: .75; }
+.slot-btn-icon { font-size: 1.25rem; flex-shrink: 0; }
+.slot-btn-text { flex: 1; }
+.slot-btn-tick { font-weight: 700; color: var(--success); }
+
+.btn-save { background: var(--success); color: #fff; }
+.btn-save:hover:not(:disabled) { background: #157347; }
+.form-error-below { margin-top: .85rem; margin-bottom: 0; }
+.toast-success {
+  max-width: 640px; margin: 0 auto 1rem;
+  padding: .85rem 1.1rem; border-radius: var(--radius);
+  background: #d1e7dd; color: #0f5132; border: 1.5px solid #a3cfbb;
+  font-size: 1.05rem; font-weight: 600;
+}

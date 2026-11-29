@@ -1,7 +1,8 @@
 // src/pages/Dashboard.jsx
-// Main page: date picker + reading form + today's reading list.
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
+import { useAuth } from '../context/AuthContext';
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
 
@@ -11,13 +12,28 @@ function todayLocal() {
 }
 
 export default function Dashboard() {
-  const [selectedDate, setSelectedDate] = useState(todayLocal());
-  const [readings,     setReadings]     = useState([]);
-  const [loading,      setLoading]      = useState(false);
-  const [fetchError,   setFetchError]   = useState('');
-  const [editReading,  setEditReading]  = useState(null); // null = add mode
+  const { auth, logout } = useAuth();
+  const navigate = useNavigate();
 
-  // ── Fetch readings for the selected date ───────────────────────────────────
+  const [selectedDate,   setSelectedDate]   = useState(todayLocal());
+  const [readings,       setReadings]       = useState([]);
+  const [loading,        setLoading]        = useState(false);
+  const [fetchError,     setFetchError]     = useState('');
+  const [editReading,    setEditReading]    = useState(null);
+  const [successMessage, setSuccessMessage] = useState('');
+
+  const timerRef = useRef(null);
+
+  function showSuccess(msg) {
+    setSuccessMessage(msg);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setSuccessMessage(''), 3000);
+  }
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
   const fetchReadings = useCallback(async () => {
     setLoading(true);
     setFetchError('');
@@ -25,7 +41,7 @@ export default function Dashboard() {
       const { data } = await api.get(`/readings?date=${selectedDate}`);
       setReadings(data.readings);
     } catch {
-      setFetchError('Could not load readings. Please try again.');
+      setFetchError('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -33,63 +49,68 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchReadings();
-    setEditReading(null); // reset edit when date changes
+    setEditReading(null);
   }, [fetchReadings]);
 
-  // ── Create or update ───────────────────────────────────────────────────────
   async function handleSave(payload, editId) {
     if (editId) {
       await api.put(`/readings/${editId}`, payload);
       setEditReading(null);
+      showSuccess('Reading updated ✓');
     } else {
       await api.post('/readings', payload);
+      showSuccess('Reading saved ✓');
     }
     fetchReadings();
   }
 
-  // ── Delete ─────────────────────────────────────────────────────────────────
   async function handleDelete(id) {
-    if (!window.confirm('Delete this reading?')) return;
+    if (!window.confirm('Are you sure?')) return;
     try {
       await api.delete(`/readings/${id}`);
+      showSuccess('Reading deleted ✓');
       fetchReadings();
     } catch {
-      alert('Could not delete reading. Please try again.');
+      setFetchError('Something went wrong. Please try again.');
     }
   }
 
+  function handleLogout() {
+    logout();
+    navigate('/');
+  }
+
+  const filledSlots = readings.map((r) => r.slot);
+
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
-        <h2>Dashboard</h2>
-        <div className="date-picker-row">
-          <label htmlFor="dashboard-date">Date</label>
-          <input
-            id="dashboard-date"
-            type="date"
-            value={selectedDate}
-            max={todayLocal()}
-            onChange={(e) => setSelectedDate(e.target.value)}
-          />
-        </div>
+      <div className="dashboard-topbar">
+        <h1 className="dashboard-greeting">Hello, {auth?.user?.name} 👋</h1>
+        <button type="button" className="btn btn-outline" onClick={handleLogout}>
+          Log out
+        </button>
       </div>
 
-      <div className="dashboard-columns">
-        {/* Left: form */}
-        <section className="dashboard-form-section">
-          <ReadingForm
-            selectedDate={selectedDate}
-            onSuccess={handleSave}
-            editReading={editReading}
-            onCancelEdit={() => setEditReading(null)}
-          />
-        </section>
+      {successMessage && (
+        <div className="toast-success" role="status" aria-live="polite">
+          {successMessage}
+        </div>
+      )}
 
-        {/* Right: list */}
-        <section className="dashboard-list-section">
-          <h3>Readings for {selectedDate}</h3>
-          {loading && <p className="loading-state">Loading…</p>}
-          {fetchError && <p className="form-error">{fetchError}</p>}
+      <div className="dashboard-stack">
+        <ReadingForm
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
+          filledSlots={filledSlots}
+          onSuccess={handleSave}
+          editReading={editReading}
+          onCancelEdit={() => setEditReading(null)}
+        />
+
+        <section className="card">
+          <h2 className="card-title">Readings for {selectedDate}</h2>
+          {loading && <div className="spinner-row"><span className="spinner" aria-hidden="true" /> Loading...</div>}
+          {fetchError && <div className="form-error" role="alert">{fetchError}</div>}
           {!loading && (
             <ReadingList
               readings={readings}
