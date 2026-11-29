@@ -178,3 +178,39 @@ describe('Pagination on GET /api/readings', () => {
     expect(nonNumeric.status).toBe(400);
   });
 });
+
+// ── Monthly Chart ─────────────────────────────────────────────────────────────
+describe('GET /api/readings/chart', () => {
+  it('returns daily averages for the requested month only', async () => {
+    const month = new Date().toISOString().slice(0, 7);
+    const res = await request(app)
+      .get(`/api/readings/chart?month=${month}`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(res.status).toBe(200);
+    expect(res.body.month).toBe(month);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThan(0);
+    expect(res.body.data[0]).toHaveProperty('date');
+    expect(res.body.data[0]).toHaveProperty('average');
+
+    // User B has no readings in this month
+    const resB = await request(app)
+      .get(`/api/readings/chart?month=${month}`)
+      .set('Authorization', `Bearer ${tokenB}`);
+    expect(resB.status).toBe(200);
+    expect(resB.body.data).toEqual([]);
+  });
+
+  it('rejects missing or invalid month format with 400', async () => {
+    const bad = await request(app)
+      .get('/api/readings/chart?month=2026-13')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(bad.status).toBe(400);
+    expect(bad.body).toHaveProperty('message');
+
+    const missing = await request(app)
+      .get('/api/readings/chart')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(missing.status).toBe(400);
+  });
+});

@@ -1,6 +1,6 @@
 // src/controllers/readings.controller.js
 const readingsService = require('../services/readings.service');
-const { validateReading, validatePagination } = require('../validators/reading.validator');
+const { validateReading, validatePagination, validateMonth } = require('../validators/reading.validator');
 
 async function list(req, res, next) {
   try {
@@ -50,4 +50,14 @@ async function remove(req, res, next) {
   }
 }
 
-module.exports = { list, create, update, remove };
+async function chart(req, res, next) {
+  try {
+    const month = validateMonth(req.query.month);
+    const data = await readingsService.getMonthlyChartData(req.user.id, month);
+    res.json({ month, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { list, create, update, remove, chart };

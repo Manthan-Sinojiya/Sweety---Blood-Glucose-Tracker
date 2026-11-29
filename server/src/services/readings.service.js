@@ -145,4 +145,22 @@ async function deleteReading(userId, readingId) {
   await pool.query('DELETE FROM readings WHERE id = $1 AND user_id = $2', [readingId, userId]);
 }
 
-module.exports = { listReadings, createReading, updateReading, deleteReading };
+/** Daily average glucose values for a given YYYY-MM month, for the chart. */
+async function getMonthlyChartData(userId, month) {
+  const startDate = `${month}-01`;
+  const { rows } = await pool.query(
+    `SELECT
+       reading_date::text AS date,
+       ROUND(AVG(value)::numeric, 1)::float AS average
+     FROM readings
+     WHERE user_id = $1
+       AND reading_date >= $2::date
+       AND reading_date < ($2::date + INTERVAL '1 month')
+     GROUP BY reading_date
+     ORDER BY reading_date ASC`,
+    [userId, startDate],
+  );
+  return rows;
+}
+
+module.exports = { listReadings, createReading, updateReading, deleteReading, getMonthlyChartData };

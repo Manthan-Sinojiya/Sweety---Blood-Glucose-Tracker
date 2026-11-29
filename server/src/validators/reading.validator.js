@@ -128,9 +128,20 @@ function validatePagination(query) {
   return { page, limit };
 }
 
+function validateMonth(month) {
+  if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(String(month))) {
+    const err = new Error('Month must be in YYYY-MM format.');
+    err.isValidation = true;
+    err.status = 400;
+    throw err;
+  }
+  return String(month);
+}
+
 module.exports = {
   validateReading,
   validatePagination,
+  validateMonth,
   assertNotFuture,
   assertNoDuplicateSlot,
   assertMaxReadingsPerDay,

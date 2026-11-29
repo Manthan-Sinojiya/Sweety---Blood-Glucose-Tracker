@@ -304,6 +304,10 @@ a:hover { color: var(--brand-d); }
 }
 .pagination-info { font-size: .95rem; color: var(--muted); font-weight: 600; }
 
+/* ── Monthly chart card ────────────────────────────────────────────────────── */
+.chart-card { margin-top: 1.5rem; }
+.chart-wrapper { width: 100%; min-height: 280px; }
+
 /* ── Loading spinner & empty state ─────────────────────────────────────────── */
 .empty-state { color: var(--muted); font-size: 1rem; padding: .75rem 0; }
 .spinner-row { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: 1rem; padding: .75rem 0; }

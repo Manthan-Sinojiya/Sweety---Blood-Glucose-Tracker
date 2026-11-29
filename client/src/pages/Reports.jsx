@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import api from '../api/api';
 import ReportCard from '../components/ReportCard';
+import MonthlyChart from '../components/MonthlyChart';
 import { getReadingLevel } from '../components/ReadingList';
 import { todayLocal, getDailyTitle } from '../helpers/dateLabels';
 
@@ -13,18 +14,25 @@ const SLOT_LABELS = {
 };
 
 export default function Reports() {
-  const [date,    setDate]    = useState(todayLocal());
-  const [reports, setReports] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState('');
+  const [date,      setDate]      = useState(todayLocal());
+  const [reports,   setReports]   = useState(null);
+  const [chartData, setChartData] = useState([]);
+  const [loading,   setLoading]   = useState(false);
+  const [error,     setError]     = useState('');
+
+  const month = date.slice(0, 7);
 
   useEffect(() => {
     async function fetchReports() {
       setLoading(true);
       setError('');
       try {
-        const { data } = await api.get(`/reports?date=${date}`);
-        setReports(data);
+        const [reportsRes, chartRes] = await Promise.all([
+          api.get(`/reports?date=${date}`),
+          api.get(`/readings/chart?month=${month}`),
+        ]);
+        setReports(reportsRes.data);
+        setChartData(chartRes.data.data || []);
       } catch {
         setError('Something went wrong. Please try again.');
       } finally {
@@ -32,7 +40,7 @@ export default function Reports() {
       }
     }
     fetchReports();
-  }, [date]);
+  }, [date, month]);
 
   const dailyTitle = reports?.daily ? getDailyTitle(reports.daily.from, todayLocal()) : '';
 
@@ -80,6 +88,10 @@ export default function Reports() {
 
           <ReportCard title="Last month" report={reports.previousMonth} />
         </div>
+      )}
+
+      {!loading && !error && (
+        <MonthlyChart month={month} data={chartData} />
       )}
     </div>
   );
