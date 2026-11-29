@@ -8,7 +8,8 @@
     "start": "node index.js",
     "test": "jest --runInBand --forceExit",
     "db:init": "node -e \"require('dotenv').config(); const { Pool } = require('pg'); const fs = require('fs'); const pool = new Pool({ connectionString: process.env.DATABASE_URL }); pool.query(fs.readFileSync('./src/db/schema.sql','utf8')).then(()=>{ console.log('Schema applied.'); pool.end(); }).catch(e=>{ console.error(e); process.exit(1); });\"",
-    "seed": "node src/db/seed.js"
+    "seed": "node src/db/seed.js",
+    "checklist": "node -e \"const fs=require('fs');const s=fs.readFileSync('../CHECKLIST.md','utf8');const d=(s.match(/- \\[x\\]/gi)||[]).length;const t=(s.match(/- \\[[ x]\\]/gi)||[]).length;console.log(d+'/'+t+' complete ('+Math.round(d/t*100)+'%)');\""
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
