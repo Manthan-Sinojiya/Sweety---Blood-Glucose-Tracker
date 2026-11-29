@@ -1,6 +1,7 @@
 // src/pages/Home.jsx
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Logo from '../components/Logo';
 
 const BENEFITS = [
   { icon: '🕒', text: 'Add up to 4 readings a day' },
@@ -18,7 +19,9 @@ export default function Home() {
   return (
     <section className="home-page" aria-labelledby="home-title">
       <div className="home-card">
-        <div className="home-badge" aria-hidden="true">💧</div>
+        <div className="home-logo-wrap">
+          <Logo size={56} showText={false} />
+        </div>
         <h1 id="home-title" className="home-title">Sweety</h1>
         <p className="home-tagline">Track your blood sugar easily</p>
 

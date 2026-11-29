@@ -1,6 +1,7 @@
 // src/components/Navbar.jsx
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Logo from './Logo';
 
 export default function Navbar() {
   const { auth, logout } = useAuth();
@@ -13,7 +14,9 @@ export default function Navbar() {
 
   return (
     <nav className="navbar" aria-label="Main navigation">
-      <Link to="/" className="navbar-brand">💧 Sweety</Link>
+      <Link to="/" className="navbar-brand" aria-label="Sweety Home">
+        <Logo size={32} showText />
+      </Link>
 
       <div className="navbar-links">
         {auth ? (

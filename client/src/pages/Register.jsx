@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
+import Logo from '../components/Logo';
 
 export default function Register() {
   const [name,         setName]         = useState('');
@@ -48,7 +49,7 @@ export default function Register() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-header">
-          <div className="auth-logo" aria-hidden="true">💧</div>
+          <Logo size={42} showText={false} />
           <h2>Sweety</h2>
           <p className="auth-tagline">Track your blood sugar easily</p>
         </div>

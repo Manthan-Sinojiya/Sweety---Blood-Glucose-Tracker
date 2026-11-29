@@ -1,0 +1,16 @@
+{
+  "name": "Sweety – Blood Sugar Tracker",
+  "short_name": "Sweety",
+  "description": "Track your blood sugar easily with daily and monthly reports.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f7fa",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
