@@ -66,8 +66,8 @@ sweety/
 
 ```bash
 # 1. Clone
-git clone <repo-url>
-cd sweety
+git clone https://github.com/Manthan-Sinojiya/Sweety---Blood-Glucose-Tracker.git
+cd Sweety---Blood-Glucose-Tracker
 
 # 2. Install server deps
 cd server && npm install && cd ..
@@ -101,7 +101,7 @@ psql -U postgres -c "CREATE DATABASE sweety_test OWNER sweety;"
 
 ```bash
 cd server
-cp ../.env.example ../.env   # then edit .env with your values
+cp ../.env.example .env     # then edit server/.env with your values
 npm run db:init              # applies schema.sql to DATABASE_URL
 ```
 
@@ -163,7 +163,14 @@ cd client
 npm test
 ```
 
-Covers the landing page, Login & Register flows, route guards, `ReadingForm` (all 5 validation rules & API submission), `ReadingList` colour-coded badges, `ReportCard` labels, and `dateLabels` helpers.
+Covers the landing page, Login & Register flows, route guards, `ReadingForm` (all 5 validation rules & API submission), `ReadingList` colour-coded badges, `ReportCard` labels, skeleton loaders, `Button`, `ConfirmDialog`, `SlotPicker`, and `utils/date.js` / `utils/glucose.js` helpers.
+
+### Linting & Formatting
+
+```bash
+cd server && npm run lint
+cd client && npm run lint
+```
 
 ---
 
@@ -209,8 +216,9 @@ All error responses: `{ "message": "..." }`
 
 ---
 
-## Security & Progress Checklist
+## Security, Audit & Progress Checklist
 
+- Code quality audit: [AUDIT.md](./AUDIT.md)
 - Security audit & hardening report: [SECURITY.md](./SECURITY.md) (`bcrypt` cost 12, 8+ char alphanumeric passwords, `HS256` JWT pinning + startup secret check, strict Zod schemas, `10kb` JSON limit, `helmet`, restricted CORS, `express-rate-limit`, and `401` auto-logout).
 - Project progress checklist: [CHECKLIST.md](./CHECKLIST.md) (check progress with `cd server && npm run checklist`).
 - SEO deployment note: replace `YOUR_DOMAIN` in `client/public/robots.txt`, `client/public/sitemap.xml`, and `client/index.html` (or set `SITE_URL` in `.env`) before deploying.
@@ -232,7 +240,5 @@ All error responses: `{ "message": "..." }`
 - **Redis caching** – cache monthly report aggregates and chart data per user, invalidating on reading create/update/delete.
 - **BullMQ reminders** – background job queues to send gentle meal-time or daily glucose logging reminders.
 - **Doctor role** – read-only clinician accounts where patients can explicitly share their reports.
-- **Refresh tokens** – the current JWT is long-lived (7d); short-lived access tokens with rotating refresh tokens would improve security.
-- **Rate limiting** – add `express-rate-limit` to auth routes to prevent brute-force attacks.
+- **Refresh tokens & `httpOnly` cookies** – short-lived access tokens with rotating refresh tokens stored in `httpOnly` cookies instead of `localStorage`.
 - **Email verification** – confirm email on register before allowing login.
-- **Proper error boundaries** – React error boundary components for a friendlier crash page.

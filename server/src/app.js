@@ -43,6 +43,15 @@ const apiLimiter = rateLimit({
   message: { message: 'Too many requests. Please slow down.' },
 });
 
+// Health check (before rate limiter)
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 app.use('/api', apiLimiter);
@@ -51,9 +60,6 @@ app.use('/api', apiLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/readings', readingsRoutes);
 app.use('/api/reports', reportsRoutes);
-
-// ── Health check ──────────────────────────────────────────────────────────────
-app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 // ── Centralised error handler (must be last) ──────────────────────────────────
 app.use(errorHandler);

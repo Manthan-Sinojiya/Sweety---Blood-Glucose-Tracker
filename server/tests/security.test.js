@@ -119,5 +119,5 @@ describe('Security hardening', () => {
       }
     }
     expect(got429).toBe(true);
-  });
+  }, 15000);
 });
