@@ -1,0 +1,16 @@
+// src/routes/readings.routes.js
+const { Router } = require('express');
+const auth = require('../middleware/auth');
+const ctrl = require('../controllers/readings.controller');
+
+const router = Router();
+
+// All readings routes require a valid JWT
+router.use(auth);
+
+router.get('/',     ctrl.list);
+router.post('/',    ctrl.create);
+router.put('/:id',  ctrl.update);
+router.delete('/:id', ctrl.remove);
+
+module.exports = router;
