@@ -19,7 +19,7 @@ export default function Login() {
     try {
       const { data } = await api.post('/auth/login', { email, password });
       login(data); // stores token + user in context + localStorage
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     } finally {

@@ -8,20 +8,22 @@ export default function Navbar() {
 
   function handleLogout() {
     logout();
-    navigate('/login');
+    navigate('/');
   }
 
   return (
-    <nav className="navbar">
-      <Link to="/" className="navbar-brand">🍬 Sweety</Link>
+    <nav className="navbar" aria-label="Main navigation">
+      <Link to="/" className="navbar-brand">💧 Sweety</Link>
 
       <div className="navbar-links">
         {auth ? (
           <>
-            <span className="navbar-user">Hi, {auth.user.name}</span>
-            <Link to="/">Dashboard</Link>
+            <span className="navbar-user">Hello, {auth.user.name}</span>
+            <Link to="/dashboard">Dashboard</Link>
             <Link to="/reports">Reports</Link>
-            <button onClick={handleLogout} className="btn btn-sm btn-outline">Logout</button>
+            <button type="button" onClick={handleLogout} className="btn btn-sm btn-outline">
+              Log out
+            </button>
           </>
         ) : (
           <>

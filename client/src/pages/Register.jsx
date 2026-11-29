@@ -29,7 +29,7 @@ export default function Register() {
       await api.post('/auth/register', { name, email, password });
       const { data } = await api.post('/auth/login', { email, password });
       login(data);
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
     } finally {

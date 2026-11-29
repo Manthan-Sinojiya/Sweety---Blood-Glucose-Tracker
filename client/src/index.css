@@ -175,3 +175,27 @@ a:hover { text-decoration: underline; }
 /* ── States ─────────────────────────────────────────────────────────────────── */
 .empty-state  { color: var(--muted); font-style: italic; font-size: .95rem; padding: .75rem 0; }
 .loading-state{ color: var(--muted); padding: .5rem 0; }
+
+/* ── Home page ─────────────────────────────────────────────────────────────── */
+.home-page { display: flex; justify-content: center; padding: 2.5rem 1rem; }
+.home-card {
+  width: 100%; max-width: 480px;
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 2.25rem 2rem; text-align: center;
+}
+.home-logo { font-size: 2.5rem; margin-bottom: .4rem; }
+.home-title { font-size: 2rem; margin-bottom: .35rem; }
+.home-tagline { color: var(--muted); font-size: 1.1rem; margin-bottom: 1.5rem; }
+.home-benefits {
+  list-style: none; text-align: left;
+  display: flex; flex-direction: column; gap: .75rem;
+  margin-bottom: 1.75rem;
+}
+.home-benefits li {
+  display: flex; align-items: center; gap: .75rem;
+  font-size: 1.05rem; padding: .6rem .9rem;
+  background: var(--bg); border-radius: var(--radius);
+}
+.benefit-icon { font-size: 1.25rem; flex-shrink: 0; }
+.home-actions { display: flex; flex-direction: column; gap: .75rem; }
+.btn-lg { padding: .8rem 1.25rem; font-size: 1.05rem; text-align: center; min-height: 48px; }
