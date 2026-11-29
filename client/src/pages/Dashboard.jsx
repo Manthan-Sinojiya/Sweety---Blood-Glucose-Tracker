@@ -6,6 +6,7 @@ import AppShell from '../components/AppShell';
 import ReadingForm, { SLOT_OPTIONS } from '../components/ReadingForm';
 import ReadingList, { getReadingLevel } from '../components/ReadingList';
 import MonthlyChart from '../components/MonthlyChart';
+import { StatCardSkeleton, ListRowSkeleton, ChartSkeleton } from '../components/Skeleton';
 import { formatFriendlyDate, todayLocal, shiftDate } from '../helpers/dateLabels';
 
 function StatBadge({ value }) {
@@ -147,54 +148,74 @@ export default function Dashboard() {
       )}
 
       {fetchError && (
-        <div className="form-error" role="alert">
-          {fetchError}
+        <div className="error-card card" role="alert">
+          <p>{fetchError}</p>
+          <button type="button" className="btn btn-sm btn-outline" onClick={fetchDashboardData}>
+            Try again
+          </button>
         </div>
       )}
 
       {/* Overview 4 summary stat cards */}
-      <section id="overview" className="overview-grid" aria-label="Monthly summary">
-        <div className="stat-card card">
-          <span className="stat-label">Latest reading</span>
-          <span className="stat-big">
-            {latestReading ? `${latestReading.value} ` : '—'}
-            {latestReading && <small>mg/dl</small>}
-          </span>
-          <StatBadge value={latestReading?.value} />
-        </div>
+      <section
+        id="overview"
+        className="overview-grid"
+        aria-label="Monthly summary"
+        aria-busy={loading}
+      >
+        {loading ? (
+          <>
+            <span className="sr-only">Loading…</span>
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+          </>
+        ) : (
+          <>
+            <div className="stat-card card">
+              <span className="stat-label">Latest reading</span>
+              <span className="stat-big">
+                {latestReading ? `${latestReading.value} ` : '—'}
+                {latestReading && <small>mg/dl</small>}
+              </span>
+              <StatBadge value={latestReading?.value} />
+            </div>
 
-        <div className="stat-card card">
-          <span className="stat-label">Average (this month)</span>
-          <span className="stat-big">
-            {monthStats?.average !== null && monthStats?.average !== undefined
-              ? `${Number(monthStats.average).toFixed(1)} `
-              : '—'}
-            {monthStats?.average !== null && monthStats?.average !== undefined && <small>mg/dl</small>}
-          </span>
-          <StatBadge value={monthStats?.average} />
-        </div>
+            <div className="stat-card card">
+              <span className="stat-label">Average (this month)</span>
+              <span className="stat-big">
+                {monthStats?.average !== null && monthStats?.average !== undefined
+                  ? `${Number(monthStats.average).toFixed(1)} `
+                  : '—'}
+                {monthStats?.average !== null && monthStats?.average !== undefined && <small>mg/dl</small>}
+              </span>
+              <StatBadge value={monthStats?.average} />
+            </div>
 
-        <div className="stat-card card">
-          <span className="stat-label">Highest (this month)</span>
-          <span className="stat-big">
-            {monthStats?.highest !== null && monthStats?.highest !== undefined
-              ? `${monthStats.highest} `
-              : '—'}
-            {monthStats?.highest !== null && monthStats?.highest !== undefined && <small>mg/dl</small>}
-          </span>
-          <StatBadge value={monthStats?.highest} />
-        </div>
+            <div className="stat-card card">
+              <span className="stat-label">Highest (this month)</span>
+              <span className="stat-big">
+                {monthStats?.highest !== null && monthStats?.highest !== undefined
+                  ? `${monthStats.highest} `
+                  : '—'}
+                {monthStats?.highest !== null && monthStats?.highest !== undefined && <small>mg/dl</small>}
+              </span>
+              <StatBadge value={monthStats?.highest} />
+            </div>
 
-        <div className="stat-card card">
-          <span className="stat-label">Lowest (this month)</span>
-          <span className="stat-big">
-            {monthStats?.lowest !== null && monthStats?.lowest !== undefined
-              ? `${monthStats.lowest} `
-              : '—'}
-            {monthStats?.lowest !== null && monthStats?.lowest !== undefined && <small>mg/dl</small>}
-          </span>
-          <StatBadge value={monthStats?.lowest} />
-        </div>
+            <div className="stat-card card">
+              <span className="stat-label">Lowest (this month)</span>
+              <span className="stat-big">
+                {monthStats?.lowest !== null && monthStats?.lowest !== undefined
+                  ? `${monthStats.lowest} `
+                  : '—'}
+                {monthStats?.lowest !== null && monthStats?.lowest !== undefined && <small>mg/dl</small>}
+              </span>
+              <StatBadge value={monthStats?.lowest} />
+            </div>
+          </>
+        )}
       </section>
 
       {/* Today's progress bar */}
@@ -232,10 +253,14 @@ export default function Dashboard() {
           />
         </section>
 
-        <section className="card">
+        <section className="card" aria-busy={loading}>
           <h2 className="card-title">Readings for {formatFriendlyDate(selectedDate)}</h2>
-          {loading && <div className="spinner-row"><span className="spinner" aria-hidden="true" /> Loading...</div>}
-          {!loading && (
+          {loading ? (
+            <>
+              <span className="sr-only">Loading…</span>
+              <ListRowSkeleton count={3} />
+            </>
+          ) : (
             <>
               <ReadingList
                 readings={readings}
@@ -271,7 +296,7 @@ export default function Dashboard() {
       </div>
 
       {/* Monthly Line Chart */}
-      <MonthlyChart month={month} data={chartData} />
+      {loading ? <ChartSkeleton /> : <MonthlyChart month={month} data={chartData} />}
     </AppShell>
   );
 }

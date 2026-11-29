@@ -1,9 +1,10 @@
 // src/pages/Reports.jsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../api/api';
 import AppShell from '../components/AppShell';
 import ReportCard from '../components/ReportCard';
 import MonthlyChart from '../components/MonthlyChart';
+import { ReportSkeleton, ChartSkeleton } from '../components/Skeleton';
 import { getReadingLevel } from '../components/ReadingList';
 import { todayLocal, getDailyTitle } from '../helpers/dateLabels';
 
@@ -30,25 +31,26 @@ export default function Reports() {
 
   const month = date.slice(0, 7);
 
-  useEffect(() => {
-    async function fetchReports() {
-      setLoading(true);
-      setError('');
-      try {
-        const [reportsRes, chartRes] = await Promise.all([
-          api.get(`/reports?date=${date}`),
-          api.get(`/readings/chart?month=${month}`),
-        ]);
-        setReports(reportsRes.data);
-        setChartData(chartRes.data.data || []);
-      } catch {
-        setError('Something went wrong. Please try again.');
-      } finally {
-        setLoading(false);
-      }
+  const fetchReports = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [reportsRes, chartRes] = await Promise.all([
+        api.get(`/reports?date=${date}`),
+        api.get(`/readings/chart?month=${month}`),
+      ]);
+      setReports(reportsRes.data);
+      setChartData(chartRes.data.data || []);
+    } catch {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    fetchReports();
   }, [date, month]);
+
+  useEffect(() => {
+    fetchReports();
+  }, [fetchReports]);
 
   const dailyTitle = reports?.daily ? getDailyTitle(reports.daily.from, todayLocal()) : '';
 
@@ -96,8 +98,20 @@ export default function Reports() {
           ))}
         </div>
 
-        {loading && <div className="spinner-row"><span className="spinner" aria-hidden="true" /> Loading...</div>}
-        {error   && <div className="form-error" role="alert">{error}</div>}
+        {loading && (
+          <>
+            <ReportSkeleton />
+            <ChartSkeleton />
+          </>
+        )}
+        {error && (
+          <div className="error-card card" role="alert">
+            <p>{error}</p>
+            <button type="button" className="btn btn-sm btn-outline" onClick={fetchReports}>
+              Try again
+            </button>
+          </div>
+        )}
 
         {!loading && reports && (
           <div className="report-panel">

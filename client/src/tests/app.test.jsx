@@ -6,6 +6,7 @@ import Home from '../pages/Home';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import ProtectedRoute from '../components/ProtectedRoute';
+import Dashboard from '../pages/Dashboard';
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
 import ReportCard from '../components/ReportCard';
@@ -245,6 +246,42 @@ describe('Auth flows and route guards', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Dashboard Screen')).toBeInTheDocument();
+    });
+  });
+});
+
+describe('Skeleton loaders', () => {
+  it('shows aria-busy skeletons while loading and removes them after data arrives', async () => {
+    localStorage.setItem('sweety_auth', JSON.stringify({
+      token: 'jwt-ok',
+      user: { id: 1, name: 'Alice', email: 'alice@test.com' },
+    }));
+
+    let resolveFetch;
+    const pending = new Promise((res) => { resolveFetch = res; });
+    api.get.mockReturnValue(pending);
+
+    const { container } = render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthProvider>
+          <Dashboard />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(container.querySelectorAll('[aria-busy="true"]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.skeleton').length).toBeGreaterThan(0);
+
+    resolveFetch({
+      data: {
+        data: [],
+        pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+        monthToDate: { count: 0, highest: null, lowest: null, average: null },
+      },
+    });
+
+    await waitFor(() => {
+      expect(container.querySelectorAll('.skeleton').length).toBe(0);
     });
   });
 });
