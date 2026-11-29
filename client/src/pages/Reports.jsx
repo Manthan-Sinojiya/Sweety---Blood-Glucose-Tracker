@@ -63,10 +63,11 @@ export default function Reports() {
                 {reports.daily.readings.map((r) => {
                   const level = getReadingLevel(r.value);
                   return (
-                    <li key={r.id}>
-                      <span>{SLOT_LABELS[r.slot] || r.slot}</span>
-                      <span className={`level-text-${level.key}`}>
-                        <strong>{r.value} mg/dl</strong> ({level.label})
+                    <li key={r.id} className="daily-reading-row">
+                      <span className="daily-reading-slot">{SLOT_LABELS[r.slot] || r.slot}</span>
+                      <span className="daily-reading-right">
+                        <strong className={`level-text-${level.key}`}>{r.value} mg/dl</strong>
+                        <span className={`level-badge level-badge-${level.key}`}>{level.label}</span>
                       </span>
                     </li>
                   );

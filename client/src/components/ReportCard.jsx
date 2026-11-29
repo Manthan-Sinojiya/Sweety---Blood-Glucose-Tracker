@@ -31,7 +31,12 @@ export default function ReportCard({ title, report, showRange = true, children }
           </div>
           <div className="stat">
             <span className="stat-label">Average</span>
-            <span className="stat-value">{fmt(report.average)} <small>mg/dl</small></span>
+            <span className="stat-value">
+              {report.average !== null && report.average !== undefined
+                ? Number(report.average).toFixed(1)
+                : '—'}{' '}
+              <small>mg/dl</small>
+            </span>
           </div>
           <div className="stat">
             <span className="stat-label">Readings taken</span>
