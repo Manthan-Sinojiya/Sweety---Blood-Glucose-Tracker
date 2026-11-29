@@ -2,6 +2,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const compression = require('compression');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 
@@ -13,8 +14,9 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
-// ── Security, logging & parsing ───────────────────────────────────────────────
+// ── Security, compression, logging & parsing ──────────────────────────────────
 app.use(helmet());
+app.use(compression());
 app.use(cors({
   origin: env.CORS_ORIGIN,
   credentials: true,
