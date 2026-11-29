@@ -51,11 +51,17 @@ async function listReadings(userId, { date, page = 1, limit = 20 } = {}) {
     pool.query(`SELECT COUNT(*) FROM readings ${where}`, params),
   ]);
 
+  const total = parseInt(countResult.rows[0].count, 10);
+  const totalPages = Math.ceil(total / limit);
+
   return {
-    readings: dataResult.rows,
-    total: parseInt(countResult.rows[0].count, 10),
-    page,
-    limit,
+    data: dataResult.rows,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+    },
   };
 }
 

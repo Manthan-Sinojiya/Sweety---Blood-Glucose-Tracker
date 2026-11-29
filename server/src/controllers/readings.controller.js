@@ -1,14 +1,15 @@
 // src/controllers/readings.controller.js
 const readingsService = require('../services/readings.service');
-const { validateReading } = require('../validators/reading.validator');
+const { validateReading, validatePagination } = require('../validators/reading.validator');
 
 async function list(req, res, next) {
   try {
-    const { date, page, limit } = req.query;
+    const { date } = req.query;
+    const { page, limit } = validatePagination(req.query);
     const result = await readingsService.listReadings(req.user.id, {
       date,
-      page:  page  ? parseInt(page, 10)  : 1,
-      limit: limit ? parseInt(limit, 10) : 20,
+      page,
+      limit,
     });
     res.json(result);
   } catch (err) {

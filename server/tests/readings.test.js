@@ -116,7 +116,7 @@ describe('User isolation', () => {
       .get(`/api/readings?date=${yesterday}`)
       .set('Authorization', `Bearer ${tokenB}`);
     expect(res.status).toBe(200);
-    expect(res.body.readings).toHaveLength(0); // B sees nothing
+    expect(res.body.data).toHaveLength(0); // B sees nothing
   });
 
   it('User B cannot UPDATE User A reading → 404', async () => {
@@ -132,5 +132,49 @@ describe('User isolation', () => {
       .delete(`/api/readings/${readingId}`)
       .set('Authorization', `Bearer ${tokenB}`);
     expect(res.status).toBe(404);
+  });
+});
+
+// ── Pagination ────────────────────────────────────────────────────────────────
+describe('Pagination on GET /api/readings', () => {
+  it('returns page size, page 2, and pagination metadata', async () => {
+    // User A already has 4 readings on today + 1 on yesterday = 5 readings total
+    const res1 = await request(app)
+      .get('/api/readings?page=1&limit=2')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(res1.status).toBe(200);
+    expect(res1.body.data).toHaveLength(2);
+    expect(res1.body.pagination).toEqual({
+      page: 1,
+      limit: 2,
+      total: 5,
+      totalPages: 3,
+    });
+
+    const res2 = await request(app)
+      .get('/api/readings?page=2&limit=2')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(res2.status).toBe(200);
+    expect(res2.body.data).toHaveLength(2);
+    expect(res2.body.pagination.page).toBe(2);
+  });
+
+  it('rejects invalid page or limit with 400', async () => {
+    const badPage = await request(app)
+      .get('/api/readings?page=0')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(badPage.status).toBe(400);
+    expect(badPage.body).toHaveProperty('message');
+
+    const badLimit = await request(app)
+      .get('/api/readings?limit=101')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(badLimit.status).toBe(400);
+    expect(badLimit.body).toHaveProperty('message');
+
+    const nonNumeric = await request(app)
+      .get('/api/readings?page=abc')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(nonNumeric.status).toBe(400);
   });
 });

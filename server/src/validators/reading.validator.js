@@ -101,8 +101,36 @@ function assertMaxReadingsPerDay(existingReadings, excludeId = null) {
   }
 }
 
+function validatePagination(query) {
+  let page = 1;
+  let limit = 20;
+
+  if (query.page !== undefined) {
+    if (!/^\d+$/.test(String(query.page)) || Number(query.page) < 1) {
+      const err = new Error('Page must be a positive whole number.');
+      err.isValidation = true;
+      err.status = 400;
+      throw err;
+    }
+    page = Number(query.page);
+  }
+
+  if (query.limit !== undefined) {
+    if (!/^\d+$/.test(String(query.limit)) || Number(query.limit) < 1 || Number(query.limit) > 100) {
+      const err = new Error('Limit must be a whole number between 1 and 100.');
+      err.isValidation = true;
+      err.status = 400;
+      throw err;
+    }
+    limit = Number(query.limit);
+  }
+
+  return { page, limit };
+}
+
 module.exports = {
   validateReading,
+  validatePagination,
   assertNotFuture,
   assertNoDuplicateSlot,
   assertMaxReadingsPerDay,

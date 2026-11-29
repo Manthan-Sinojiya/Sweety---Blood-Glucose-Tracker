@@ -18,6 +18,8 @@ export default function Dashboard() {
 
   const [selectedDate,   setSelectedDate]   = useState(todayLocal());
   const [readings,       setReadings]       = useState([]);
+  const [page,           setPage]           = useState(1);
+  const [pagination,     setPagination]     = useState({ page: 1, limit: 20, total: 0, totalPages: 0 });
   const [loading,        setLoading]        = useState(false);
   const [fetchError,     setFetchError]     = useState('');
   const [editReading,    setEditReading]    = useState(null);
@@ -39,18 +41,23 @@ export default function Dashboard() {
     setLoading(true);
     setFetchError('');
     try {
-      const { data } = await api.get(`/readings?date=${selectedDate}`);
-      setReadings(data.readings);
+      const { data } = await api.get(`/readings?date=${selectedDate}&page=${page}&limit=20`);
+      setReadings(data.data);
+      setPagination(data.pagination);
     } catch {
       setFetchError('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
+  }, [selectedDate, page]);
+
+  useEffect(() => {
+    setPage(1);
+    setEditReading(null);
   }, [selectedDate]);
 
   useEffect(() => {
     fetchReadings();
-    setEditReading(null);
   }, [fetchReadings]);
 
   async function handleSave(payload, editId) {
@@ -113,11 +120,36 @@ export default function Dashboard() {
           {loading && <div className="spinner-row"><span className="spinner" aria-hidden="true" /> Loading...</div>}
           {fetchError && <div className="form-error" role="alert">{fetchError}</div>}
           {!loading && (
-            <ReadingList
-              readings={readings}
-              onEdit={(r) => setEditReading(r)}
-              onDelete={handleDelete}
-            />
+            <>
+              <ReadingList
+                readings={readings}
+                onEdit={(r) => setEditReading(r)}
+                onDelete={handleDelete}
+              />
+              {pagination.totalPages > 1 && (
+                <div className="pagination-controls" aria-label="Readings pages">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
+                    Previous
+                  </button>
+                  <span className="pagination-info">
+                    Page {pagination.page} of {pagination.totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    disabled={page >= pagination.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
       </div>
