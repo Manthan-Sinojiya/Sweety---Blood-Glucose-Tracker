@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 describe('Home page', () => {
-  it('shows Sweety tagline, 3 benefits, Login and Create Account buttons', () => {
+  it('shows Sweety landing sections, hero headline, Get Started and Login buttons', () => {
     render(
       <MemoryRouter>
         <AuthProvider>
@@ -22,13 +22,13 @@ describe('Home page', () => {
         </AuthProvider>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Sweety')).toBeInTheDocument();
-    expect(screen.getByText('Track your blood sugar easily')).toBeInTheDocument();
-    expect(screen.getByText('Add up to 4 readings a day')).toBeInTheDocument();
-    expect(screen.getByText('See daily and monthly reports')).toBeInTheDocument();
-    expect(screen.getByText('Your data is private')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'Create Account' })).toHaveAttribute('href', '/register');
+    expect(screen.getByText('Track your blood sugar, the easy way')).toBeInTheDocument();
+    expect(screen.getByText('4 readings a day')).toBeInTheDocument();
+    expect(screen.getByText('Daily and monthly reports')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('link', { name: 'Create Free Account' })).toHaveAttribute('href', '/register');
+    expect(screen.getAllByRole('link', { name: 'Login' })[0]).toHaveAttribute('href', '/login');
+    expect(screen.getByText('© 2026 Sweety')).toBeInTheDocument();
   });
 });
 
