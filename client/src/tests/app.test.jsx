@@ -1,13 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
+import Register from '../pages/Register';
+import ProtectedRoute from '../components/ProtectedRoute';
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
 import ReportCard from '../components/ReportCard';
+import api from '../api/api';
 import { getDailyTitle, formatFriendlyRange } from '../helpers/dateLabels';
+
+vi.mock('../api/api', () => ({
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+  },
+}));
 
 beforeEach(() => {
   localStorage.clear();
@@ -133,5 +145,106 @@ describe('dateLabels helper', () => {
   it('handles January -> December cross-year range cleanly', () => {
     expect(formatFriendlyRange('2025-12-01', '2025-12-31')).toBe('1 Dec – 31 Dec 2025');
     expect(formatFriendlyRange('2025-12-15', '2026-01-10')).toBe('15 Dec 2025 – 10 Jan 2026');
+  });
+});
+
+describe('Auth flows and route guards', () => {
+  it('redirects logged-out user from /dashboard to /login', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<div>Login Screen</div>} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<div>Dashboard Screen</div>} />
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Login Screen')).toBeInTheDocument();
+  });
+
+  it('redirects logged-in user from / to /dashboard', () => {
+    localStorage.setItem('sweety_auth', JSON.stringify({
+      token: 'jwt-123',
+      user: { id: 1, name: 'Alice', email: 'alice@test.com' },
+    }));
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/dashboard" element={<div>Dashboard Screen</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Dashboard Screen')).toBeInTheDocument();
+  });
+
+  it('shows Login error on 401 and redirects to /dashboard on success', async () => {
+    api.post.mockRejectedValueOnce({
+      response: { status: 401, data: { message: 'Wrong email or password.' } },
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/dashboard" element={<div>Dashboard Screen</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'alice@test.com' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrongpass1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Wrong email or password.');
+    });
+
+    api.post.mockResolvedValueOnce({
+      data: { token: 'jwt-ok', user: { id: 1, name: 'Alice', email: 'alice@test.com' } },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Dashboard Screen')).toBeInTheDocument();
+    });
+  });
+
+  it('validates Register password rules and redirects to /dashboard on success', async () => {
+    render(
+      <MemoryRouter initialEntries={['/register']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/register" element={<Register />} />
+            <Route path="/dashboard" element={<div>Dashboard Screen</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Alice' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'alice@test.com' } });
+    fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'short' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Password must be 8+ chars with a letter and a number.');
+
+    api.post
+      .mockResolvedValueOnce({ data: { user: { id: 1, name: 'Alice', email: 'alice@test.com' } } })
+      .mockResolvedValueOnce({ data: { token: 'jwt-ok', user: { id: 1, name: 'Alice', email: 'alice@test.com' } } });
+
+    fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'Secret12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Dashboard Screen')).toBeInTheDocument();
+    });
   });
 });

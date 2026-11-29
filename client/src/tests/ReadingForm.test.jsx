@@ -115,4 +115,42 @@ describe('ReadingForm validation & submission', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Reading saved ✓');
   });
+
+  it('displays server duplicate-slot and max-4-readings errors under the form', async () => {
+    const today = todayLocal();
+    const onSuccessDup = vi.fn().mockRejectedValue({
+      response: { data: { message: 'You already have an After lunch reading for this date.' } },
+    });
+
+    const emptySlots = [];
+    const { rerender } = render(
+      <ReadingForm
+        selectedDate={today}
+        filledSlots={emptySlots}
+        onSuccess={onSuccessDup}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText('Blood sugar (mg/dl)'), { target: { value: '120' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('You already have an After lunch reading for this date.');
+    });
+
+    const onSuccessMax = vi.fn().mockRejectedValue({
+      response: { data: { message: 'You can add only 4 readings per day.' } },
+    });
+    rerender(
+      <ReadingForm
+        selectedDate={today}
+        filledSlots={emptySlots}
+        onSuccess={onSuccessMax}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Blood sugar (mg/dl)'), { target: { value: '120' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Reading' }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('You can add only 4 readings per day.');
+    });
+  });
 });
