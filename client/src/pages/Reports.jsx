@@ -1,8 +1,9 @@
 // src/pages/Reports.jsx
-// Three report cards: Daily, Month-to-date, Previous month.
+// Three easy-to-read report cards: Today, This month so far, Last month.
 import { useState, useEffect } from 'react';
 import api from '../api/api';
 import ReportCard from '../components/ReportCard';
+import { getReadingLevel } from '../components/ReadingList';
 
 function todayLocal() {
   const d = new Date();
@@ -10,10 +11,10 @@ function todayLocal() {
 }
 
 const SLOT_LABELS = {
-  morning:          'Morning (fasting)',
-  after_breakfast:  'After breakfast',
-  after_lunch:      'After lunch',
-  after_dinner:     'After dinner',
+  morning:          '🌅 Morning (fasting)',
+  after_breakfast:  '🍳 After breakfast',
+  after_lunch:      '🍛 After lunch',
+  after_dinner:     '🍽️ After dinner',
 };
 
 export default function Reports() {
@@ -30,7 +31,7 @@ export default function Reports() {
         const { data } = await api.get(`/reports?date=${date}`);
         setReports(data);
       } catch {
-        setError('Could not load reports. Please try again.');
+        setError('Something went wrong. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -41,9 +42,9 @@ export default function Reports() {
   return (
     <div className="reports-page">
       <div className="reports-header">
-        <h2>Reports</h2>
+        <h1>Reports</h1>
         <div className="date-picker-row">
-          <label htmlFor="reports-date">Reference date</label>
+          <label htmlFor="reports-date">Date</label>
           <input
             id="reports-date"
             type="date"
@@ -54,30 +55,32 @@ export default function Reports() {
         </div>
       </div>
 
-      {loading && <p className="loading-state">Loading reports…</p>}
-      {error   && <p className="form-error">{error}</p>}
+      {loading && <div className="spinner-row"><span className="spinner" aria-hidden="true" /> Loading...</div>}
+      {error   && <div className="form-error" role="alert">{error}</div>}
 
-      {reports && (
+      {!loading && reports && (
         <div className="reports-grid">
-          {/* ── Daily ── */}
-          <ReportCard title="Daily" report={reports.daily}>
+          <ReportCard title="Today" report={reports.daily}>
             {reports.daily.readings && reports.daily.readings.length > 0 && (
               <ul className="daily-reading-list">
-                {reports.daily.readings.map((r) => (
-                  <li key={r.id}>
-                    <span>{SLOT_LABELS[r.slot]}</span>
-                    <span>{r.value} mg/dl</span>
-                  </li>
-                ))}
+                {reports.daily.readings.map((r) => {
+                  const level = getReadingLevel(r.value);
+                  return (
+                    <li key={r.id}>
+                      <span>{SLOT_LABELS[r.slot] || r.slot}</span>
+                      <span className={`level-text-${level.key}`}>
+                        <strong>{r.value} mg/dl</strong> ({level.label})
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </ReportCard>
 
-          {/* ── Month to date ── */}
-          <ReportCard title="Month to date" report={reports.monthToDate} />
+          <ReportCard title="This month so far" report={reports.monthToDate} />
 
-          {/* ── Previous month ── */}
-          <ReportCard title="Previous month" report={reports.previousMonth} />
+          <ReportCard title="Last month" report={reports.previousMonth} />
         </div>
       )}
     </div>
