@@ -1,31 +1,37 @@
 // src/pages/Dashboard.jsx
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import api from '../api/api';
-import { useAuth } from '../context/AuthContext';
-import ReadingForm from '../components/ReadingForm';
-import ReadingList from '../components/ReadingList';
-import { formatFriendlyDate } from '../helpers/dateLabels';
+import AppShell from '../components/AppShell';
+import ReadingForm, { SLOT_OPTIONS } from '../components/ReadingForm';
+import ReadingList, { getReadingLevel } from '../components/ReadingList';
+import MonthlyChart from '../components/MonthlyChart';
+import { formatFriendlyDate, todayLocal, shiftDate } from '../helpers/dateLabels';
 
-function todayLocal() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function StatBadge({ value }) {
+  if (value === null || value === undefined) return null;
+  const level = getReadingLevel(Math.round(Number(value)));
+  return <span className={`level-badge level-badge-${level.key}`}>{level.label}</span>;
 }
 
 export default function Dashboard() {
-  const { auth, logout } = useAuth();
-  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const activeTab = hash === '#add-reading' ? 'add' : 'overview';
 
   const [selectedDate,   setSelectedDate]   = useState(todayLocal());
   const [readings,       setReadings]       = useState([]);
   const [page,           setPage]           = useState(1);
   const [pagination,     setPagination]     = useState({ page: 1, limit: 20, total: 0, totalPages: 0 });
+  const [monthStats,     setMonthStats]     = useState(null);
+  const [chartData,      setChartData]      = useState([]);
   const [loading,        setLoading]        = useState(false);
   const [fetchError,     setFetchError]     = useState('');
   const [editReading,    setEditReading]    = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
 
   const timerRef = useRef(null);
+  const today = todayLocal();
+  const month = selectedDate.slice(0, 7);
 
   function showSuccess(msg) {
     setSuccessMessage(msg);
@@ -37,19 +43,31 @@ export default function Dashboard() {
     if (timerRef.current) clearTimeout(timerRef.current);
   }, []);
 
-  const fetchReadings = useCallback(async () => {
+  useEffect(() => {
+    if (hash === '#add-reading') {
+      document.getElementById('add-reading')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [hash]);
+
+  const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     setFetchError('');
     try {
-      const { data } = await api.get(`/readings?date=${selectedDate}&page=${page}&limit=20`);
-      setReadings(data.data);
-      setPagination(data.pagination);
+      const [readingsRes, reportsRes, chartRes] = await Promise.all([
+        api.get(`/readings?date=${selectedDate}&page=${page}&limit=20`),
+        api.get(`/reports?date=${selectedDate}`),
+        api.get(`/readings/chart?month=${month}`),
+      ]);
+      setReadings(readingsRes.data.data || []);
+      setPagination(readingsRes.data.pagination || { page: 1, limit: 20, total: 0, totalPages: 0 });
+      setMonthStats(reportsRes.data?.monthToDate || null);
+      setChartData(chartRes.data?.data || []);
     } catch {
       setFetchError('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
-  }, [selectedDate, page]);
+  }, [selectedDate, page, month]);
 
   useEffect(() => {
     setPage(1);
@@ -57,8 +75,8 @@ export default function Dashboard() {
   }, [selectedDate]);
 
   useEffect(() => {
-    fetchReadings();
-  }, [fetchReadings]);
+    fetchDashboardData();
+  }, [fetchDashboardData]);
 
   async function handleSave(payload, editId) {
     if (editId) {
@@ -69,7 +87,7 @@ export default function Dashboard() {
       await api.post('/readings', payload);
       showSuccess('Reading saved ✓');
     }
-    fetchReadings();
+    fetchDashboardData();
   }
 
   async function handleDelete(id) {
@@ -77,26 +95,49 @@ export default function Dashboard() {
     try {
       await api.delete(`/readings/${id}`);
       showSuccess('Reading deleted ✓');
-      fetchReadings();
+      fetchDashboardData();
     } catch {
       setFetchError('Something went wrong. Please try again.');
     }
   }
 
-  function handleLogout() {
-    logout();
-    navigate('/');
-  }
-
   const filledSlots = readings.map((r) => r.slot);
+  const latestReading = readings.length > 0 ? readings[readings.length - 1] : null;
+  const isToday = selectedDate >= today;
 
   return (
-    <div className="dashboard">
-      <div className="dashboard-topbar">
-        <h1 className="dashboard-greeting">Hello, {auth?.user?.name} 👋</h1>
-        <button type="button" className="btn btn-outline" onClick={handleLogout}>
-          Log out
-        </button>
+    <AppShell activeTab={activeTab}>
+      <div className="dash-date-bar card">
+        <div className="dash-date-title">
+          Showing: <strong>{formatFriendlyDate(selectedDate)}</strong>
+        </div>
+        <div className="dash-date-controls">
+          <button
+            type="button"
+            className="btn btn-sm btn-outline"
+            aria-label="Previous day"
+            onClick={() => setSelectedDate((d) => shiftDate(d, -1))}
+          >
+            ‹ Prev
+          </button>
+          <input
+            id="dashboard-date"
+            aria-label="Select date"
+            type="date"
+            value={selectedDate}
+            max={today}
+            onChange={(e) => setSelectedDate(e.target.value)}
+          />
+          <button
+            type="button"
+            className="btn btn-sm btn-outline"
+            aria-label="Next day"
+            disabled={isToday}
+            onClick={() => setSelectedDate((d) => shiftDate(d, 1))}
+          >
+            Next ›
+          </button>
+        </div>
       </div>
 
       {successMessage && (
@@ -105,20 +146,95 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="dashboard-stack">
-        <ReadingForm
-          selectedDate={selectedDate}
-          onDateChange={setSelectedDate}
-          filledSlots={filledSlots}
-          onSuccess={handleSave}
-          editReading={editReading}
-          onCancelEdit={() => setEditReading(null)}
-        />
+      {fetchError && (
+        <div className="form-error" role="alert">
+          {fetchError}
+        </div>
+      )}
+
+      {/* Overview 4 summary stat cards */}
+      <section id="overview" className="overview-grid" aria-label="Monthly summary">
+        <div className="stat-card card">
+          <span className="stat-label">Latest reading</span>
+          <span className="stat-big">
+            {latestReading ? `${latestReading.value} ` : '—'}
+            {latestReading && <small>mg/dl</small>}
+          </span>
+          <StatBadge value={latestReading?.value} />
+        </div>
+
+        <div className="stat-card card">
+          <span className="stat-label">Average (this month)</span>
+          <span className="stat-big">
+            {monthStats?.average !== null && monthStats?.average !== undefined
+              ? `${Number(monthStats.average).toFixed(1)} `
+              : '—'}
+            {monthStats?.average !== null && monthStats?.average !== undefined && <small>mg/dl</small>}
+          </span>
+          <StatBadge value={monthStats?.average} />
+        </div>
+
+        <div className="stat-card card">
+          <span className="stat-label">Highest (this month)</span>
+          <span className="stat-big">
+            {monthStats?.highest !== null && monthStats?.highest !== undefined
+              ? `${monthStats.highest} `
+              : '—'}
+            {monthStats?.highest !== null && monthStats?.highest !== undefined && <small>mg/dl</small>}
+          </span>
+          <StatBadge value={monthStats?.highest} />
+        </div>
+
+        <div className="stat-card card">
+          <span className="stat-label">Lowest (this month)</span>
+          <span className="stat-big">
+            {monthStats?.lowest !== null && monthStats?.lowest !== undefined
+              ? `${monthStats.lowest} `
+              : '—'}
+            {monthStats?.lowest !== null && monthStats?.lowest !== undefined && <small>mg/dl</small>}
+          </span>
+          <StatBadge value={monthStats?.lowest} />
+        </div>
+      </section>
+
+      {/* Today's progress bar */}
+      <section className="card progress-card" aria-label="Daily progress">
+        <div className="progress-header">
+          <strong>Today&apos;s progress</strong>
+          <span>{filledSlots.length} of 4 readings added</span>
+        </div>
+        <div className="progress-track" role="progressbar" aria-valuenow={filledSlots.length} aria-valuemin={0} aria-valuemax={4}>
+          <div className="progress-fill" style={{ width: `${(filledSlots.length / 4) * 100}%` }} />
+        </div>
+        <div className="progress-dots">
+          {SLOT_OPTIONS.map((s) => {
+            const done = filledSlots.includes(s.value);
+            return (
+              <span key={s.value} className={`progress-dot-item${done ? ' done' : ''}`}>
+                <span className="progress-dot" aria-hidden="true" />
+                <span>{s.label}</span>
+              </span>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Main 2-column grid on desktop: Add Reading + Readings List */}
+      <div className="dash-grid">
+        <section id="add-reading">
+          <ReadingForm
+            selectedDate={selectedDate}
+            onDateChange={setSelectedDate}
+            filledSlots={filledSlots}
+            onSuccess={handleSave}
+            editReading={editReading}
+            onCancelEdit={() => setEditReading(null)}
+          />
+        </section>
 
         <section className="card">
           <h2 className="card-title">Readings for {formatFriendlyDate(selectedDate)}</h2>
           {loading && <div className="spinner-row"><span className="spinner" aria-hidden="true" /> Loading...</div>}
-          {fetchError && <div className="form-error" role="alert">{fetchError}</div>}
           {!loading && (
             <>
               <ReadingList
@@ -153,6 +269,9 @@ export default function Dashboard() {
           )}
         </section>
       </div>
-    </div>
+
+      {/* Monthly Line Chart */}
+      <MonthlyChart month={month} data={chartData} />
+    </AppShell>
   );
 }

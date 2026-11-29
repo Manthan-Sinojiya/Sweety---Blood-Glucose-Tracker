@@ -9,13 +9,13 @@ import Reports from './pages/Reports';
 
 export default function App() {
   const { pathname } = useLocation();
-  const isAuthPage = pathname === '/login' || pathname === '/register';
+  const hideTopNav = pathname === '/login' || pathname === '/register' || pathname === '/dashboard' || pathname === '/reports';
   const isLanding  = pathname === '/';
 
   return (
     <>
-      {!isAuthPage && <Navbar />}
-      <main className={isAuthPage || isLanding ? '' : 'container'}>
+      {!hideTopNav && <Navbar />}
+      <main className={hideTopNav || isLanding ? '' : 'container'}>
         <Routes>
           <Route path="/"         element={<Home />} />
           <Route path="/login"    element={<Login />} />

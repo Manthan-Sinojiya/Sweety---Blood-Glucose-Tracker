@@ -1,6 +1,7 @@
 // src/pages/Reports.jsx
 import { useState, useEffect } from 'react';
 import api from '../api/api';
+import AppShell from '../components/AppShell';
 import ReportCard from '../components/ReportCard';
 import MonthlyChart from '../components/MonthlyChart';
 import { getReadingLevel } from '../components/ReadingList';
@@ -45,7 +46,8 @@ export default function Reports() {
   const dailyTitle = reports?.daily ? getDailyTitle(reports.daily.from, todayLocal()) : '';
 
   return (
-    <div className="reports-page">
+    <AppShell activeTab="reports">
+      <div className="reports-page">
       <div className="reports-header">
         <h1>Reports</h1>
         <div className="date-picker-row">
@@ -94,5 +96,6 @@ export default function Reports() {
         <MonthlyChart month={month} data={chartData} />
       )}
     </div>
+    </AppShell>
   );
 }

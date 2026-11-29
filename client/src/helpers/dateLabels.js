@@ -29,3 +29,9 @@ export function getDailyTitle(from, todayStr = todayLocal()) {
   const formatted = formatFriendlyDate(from);
   return from === todayStr ? `Today (${formatted})` : formatted;
 }
+
+export function shiftDate(dateStr, deltaDays) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
