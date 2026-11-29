@@ -1,0 +1,30 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sweety_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     sweety
+      POSTGRES_PASSWORD: sweety_pass
+      POSTGRES_DB:       sweety
+    ports:
+      - '5432:5432'
+    volumes:
+      - sweety_pgdata:/var/lib/postgresql/data
+
+  # Optional: create the test database automatically
+  postgres_init:
+    image: postgres:16-alpine
+    depends_on: [postgres]
+    restart: 'no'
+    environment:
+      PGPASSWORD: sweety_pass
+    entrypoint: >
+      sh -c "sleep 3 &&
+        psql -h postgres -U sweety -d sweety -c
+        'CREATE DATABASE sweety_test;' || true"
+
+volumes:
+  sweety_pgdata:
