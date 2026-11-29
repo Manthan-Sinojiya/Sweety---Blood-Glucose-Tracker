@@ -5,6 +5,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
+import { formatFriendlyDate } from '../helpers/dateLabels';
 
 function todayLocal() {
   const d = new Date();
@@ -108,7 +109,7 @@ export default function Dashboard() {
         />
 
         <section className="card">
-          <h2 className="card-title">Readings for {selectedDate}</h2>
+          <h2 className="card-title">Readings for {formatFriendlyDate(selectedDate)}</h2>
           {loading && <div className="spinner-row"><span className="spinner" aria-hidden="true" /> Loading...</div>}
           {fetchError && <div className="form-error" role="alert">{fetchError}</div>}
           {!loading && (

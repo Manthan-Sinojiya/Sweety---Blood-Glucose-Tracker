@@ -7,6 +7,7 @@ import Login from '../pages/Login';
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
 import ReportCard from '../components/ReportCard';
+import { getDailyTitle, formatFriendlyRange } from '../helpers/dateLabels';
 
 beforeEach(() => {
   localStorage.clear();
@@ -116,5 +117,21 @@ describe('ReportCard', () => {
       />,
     );
     expect(screen.getByText('No readings for this period yet.')).toBeInTheDocument();
+  });
+});
+
+describe('dateLabels helper', () => {
+  it('shows "Today (<date>)" when selected date equals today', () => {
+    expect(getDailyTitle('2026-11-29', '2026-11-29')).toBe('Today (29 Nov 2026)');
+  });
+
+  it('shows plain date without "Today" for past dates', () => {
+    expect(getDailyTitle('2026-11-01', '2026-11-29')).toBe('1 Nov 2026');
+    expect(formatFriendlyRange('2026-11-01', '2026-11-01')).toBe('1 Nov – 1 Nov 2026');
+  });
+
+  it('handles January -> December cross-year range cleanly', () => {
+    expect(formatFriendlyRange('2025-12-01', '2025-12-31')).toBe('1 Dec – 31 Dec 2025');
+    expect(formatFriendlyRange('2025-12-15', '2026-01-10')).toBe('15 Dec 2025 – 10 Jan 2026');
   });
 });

@@ -1,14 +1,9 @@
 // src/pages/Reports.jsx
-// Three easy-to-read report cards: Today, This month so far, Last month.
 import { useState, useEffect } from 'react';
 import api from '../api/api';
 import ReportCard from '../components/ReportCard';
 import { getReadingLevel } from '../components/ReadingList';
-
-function todayLocal() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+import { todayLocal, getDailyTitle } from '../helpers/dateLabels';
 
 const SLOT_LABELS = {
   morning:          '🌅 Morning (fasting)',
@@ -39,6 +34,8 @@ export default function Reports() {
     fetchReports();
   }, [date]);
 
+  const dailyTitle = reports?.daily ? getDailyTitle(reports.daily.from, todayLocal()) : '';
+
   return (
     <div className="reports-page">
       <div className="reports-header">
@@ -60,7 +57,7 @@ export default function Reports() {
 
       {!loading && reports && (
         <div className="reports-grid">
-          <ReportCard title="Today" report={reports.daily}>
+          <ReportCard title={dailyTitle} report={reports.daily} showRange={false}>
             {reports.daily.readings && reports.daily.readings.length > 0 && (
               <ul className="daily-reading-list">
                 {reports.daily.readings.map((r) => {

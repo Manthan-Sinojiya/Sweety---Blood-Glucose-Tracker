@@ -1,38 +1,21 @@
 // src/components/ReportCard.jsx
-// Displays a single period report with plain labels and friendly date range.
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-export function formatFriendlyDate(dateStr) {
-  if (!dateStr) return '';
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-}
-
-export function formatFriendlyRange(from, to) {
-  if (!from || !to) return '';
-  if (from === to) return formatFriendlyDate(from);
-  const [y1, m1, d1] = from.split('-').map(Number);
-  const [y2, m2, d2] = to.split('-').map(Number);
-  if (y1 === y2) {
-    return `${d1} ${MONTHS[m1 - 1]} – ${d2} ${MONTHS[m2 - 1]} ${y1}`;
-  }
-  return `${formatFriendlyDate(from)} – ${formatFriendlyDate(to)}`;
-}
+import { formatFriendlyRange } from '../helpers/dateLabels';
 
 function fmt(val) {
   return val !== null && val !== undefined ? val : '—';
 }
 
-export default function ReportCard({ title, report, children }) {
+export default function ReportCard({ title, report, showRange = true, children }) {
   const isEmpty = !report || report.count === 0;
 
   return (
     <div className="report-card card">
       <h3 className="report-card-title">{title}</h3>
-      <p className="report-card-range">
-        {formatFriendlyRange(report?.from, report?.to)}
-      </p>
+      {showRange && (
+        <p className="report-card-range">
+          {formatFriendlyRange(report?.from, report?.to)}
+        </p>
+      )}
 
       {isEmpty ? (
         <p className="empty-state">No readings for this period yet.</p>
