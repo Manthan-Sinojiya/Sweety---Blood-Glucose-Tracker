@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
+import PageMeta from '../components/PageMeta';
 
 const FEATURES = [
   {
@@ -60,8 +61,23 @@ export default function Home() {
     return <Navigate to="/dashboard" replace />;
   }
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Sweety',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    description: 'Track your blood sugar easily with daily and monthly reports.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  };
+
   return (
     <div className="landing">
+      <PageMeta title="Sweety – Blood Sugar Tracker" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* 1. Hero banner */}
       <section id="hero" className="hero-section">
         <div className="landing-inner hero-grid">

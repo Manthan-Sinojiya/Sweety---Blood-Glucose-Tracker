@@ -25,7 +25,7 @@ export default function Dashboard() {
   const [pagination,     setPagination]     = useState({ page: 1, limit: 20, total: 0, totalPages: 0 });
   const [monthStats,     setMonthStats]     = useState(null);
   const [chartData,      setChartData]      = useState([]);
-  const [loading,        setLoading]        = useState(false);
+  const [loading,        setLoading]        = useState(true);
   const [fetchError,     setFetchError]     = useState('');
   const [editReading,    setEditReading]    = useState(null);
   const [successMessage, setSuccessMessage] = useState('');

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
+import PageMeta from '../components/PageMeta';
 
 export default function Register() {
   const [name,         setName]         = useState('');
@@ -47,6 +48,7 @@ export default function Register() {
 
   return (
     <div className="auth-shell">
+      <PageMeta title="Create Account – Sweety" noindex />
       <div className="auth-split">
         <aside className="auth-brand-panel" aria-label="About Sweety">
           <Logo size={48} showText />

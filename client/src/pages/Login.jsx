@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
+import PageMeta from '../components/PageMeta';
 
 function friendlyAuthError(err) {
   const msg = err.response?.data?.message || '';
@@ -48,6 +49,7 @@ export default function Login() {
 
   return (
     <div className="auth-shell">
+      <PageMeta title="Log In – Sweety" noindex />
       <div className="auth-split">
         <aside className="auth-brand-panel" aria-label="About Sweety">
           <Logo size={48} showText />
