@@ -1,15 +1,12 @@
 // src/controllers/reports.controller.js
+const asyncHandler = require('../utils/asyncHandler');
 const reportsService = require('../services/reports.service');
-const { todayString, validateDateQuery } = require('../validators/reading.validator');
+const { todayString } = require('../utils/date');
 
-async function getReports(req, res, next) {
-  try {
-    const date = validateDateQuery(req.query.date) || todayString();
-    const reports = await reportsService.buildReports(req.user.id, date);
-    res.json(reports);
-  } catch (err) {
-    next(err);
-  }
-}
+const getReports = asyncHandler(async (req, res) => {
+  const date = req.validated.query.date || todayString();
+  const reports = await reportsService.buildReports(req.user.id, date);
+  res.json(reports);
+});
 
 module.exports = { getReports };

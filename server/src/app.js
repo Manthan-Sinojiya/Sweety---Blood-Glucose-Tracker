@@ -1,25 +1,27 @@
+// src/app.js
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 
+const env = require('./config/env');
 const authRoutes = require('./routes/auth.routes');
 const readingsRoutes = require('./routes/readings.routes');
 const reportsRoutes = require('./routes/reports.routes');
 const errorHandler = require('./middleware/errorHandler');
 
-if (!process.env.JWT_SECRET) {
-  throw new Error('FATAL: JWT_SECRET environment variable is required.');
-}
-
 const app = express();
 
-// ── Security & parsing ────────────────────────────────────────────────────────
+// ── Security, logging & parsing ───────────────────────────────────────────────
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_URL || process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  origin: env.CORS_ORIGIN,
   credentials: true,
 }));
+if (env.NODE_ENV !== 'test') {
+  app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+}
 app.use(express.json({ limit: '10kb' }));
 
 // ── Rate limiting ─────────────────────────────────────────────────────────────

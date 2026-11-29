@@ -1,5 +1,5 @@
 // tests/dateRanges.test.js – pure function unit tests (no DB needed)
-const { dailyRange, monthToDateRange, previousMonthRange } = require('../src/helpers/dateRanges');
+const { dailyRange, monthToDateRange, previousMonthRange } = require('../src/utils/date');
 
 describe('dailyRange', () => {
   it('returns same date for from and to', () => {

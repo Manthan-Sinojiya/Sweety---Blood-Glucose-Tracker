@@ -1,5 +1,6 @@
 // src/middleware/errorHandler.js
-// Centralised error handler – every throw/next(err) ends up here.
+// Centralised error handler – never leaks stack traces or DB internals.
+const env = require('../config/env');
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, _req, res, _next) {
@@ -11,19 +12,15 @@ function errorHandler(err, _req, res, _next) {
     return res.status(400).json({ message: 'Invalid JSON payload.' });
   }
 
-  // Zod validation errors (thrown as { status, message })
-  if (err.isValidation) {
-    return res.status(err.status || 400).json({ message: err.message });
+  const status = err.statusCode || err.status;
+  if (status) {
+    return res.status(status).json({ message: err.message });
   }
 
-  // Generic HTTP errors created with createError()
-  if (err.status) {
-    return res.status(err.status).json({ message: err.message });
+  if (env.NODE_ENV !== 'production') {
+    console.error('Unhandled error:', err);
   }
-
-  // Unexpected errors – don't leak internals in production
-  console.error('Unhandled error:', err);
-  res.status(500).json({ message: 'Internal server error.' });
+  return res.status(500).json({ message: 'Internal server error.' });
 }
 
 module.exports = errorHandler;

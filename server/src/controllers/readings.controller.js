@@ -1,71 +1,36 @@
 // src/controllers/readings.controller.js
+const asyncHandler = require('../utils/asyncHandler');
 const readingsService = require('../services/readings.service');
-const {
-  validateReading,
-  validatePagination,
-  validateMonth,
-  validateIdParam,
-  validateDateQuery,
-} = require('../validators/reading.validator');
 
-async function list(req, res, next) {
-  try {
-    const date = validateDateQuery(req.query.date);
-    const { page, limit } = validatePagination(req.query);
-    const result = await readingsService.listReadings(req.user.id, {
-      date,
-      page,
-      limit,
-    });
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
-}
+const list = asyncHandler(async (req, res) => {
+  const { date, page, limit } = req.validated.query;
+  const result = await readingsService.listReadings(req.user.id, { date, page, limit });
+  res.json(result);
+});
 
-async function create(req, res, next) {
-  try {
-    const data = validateReading(req.body);
-    const reading = await readingsService.createReading(req.user.id, data);
-    res.status(201).json({ reading });
-  } catch (err) {
-    next(err);
-  }
-}
+const create = asyncHandler(async (req, res) => {
+  const reading = await readingsService.createReading(req.user.id, req.validated.body);
+  res.status(201).json({ reading });
+});
 
-async function update(req, res, next) {
-  try {
-    const readingId = validateIdParam(req.params.id);
-    const data = validateReading(req.body);
-    const reading = await readingsService.updateReading(
-      req.user.id,
-      readingId,
-      data,
-    );
-    res.json({ reading });
-  } catch (err) {
-    next(err);
-  }
-}
+const update = asyncHandler(async (req, res) => {
+  const reading = await readingsService.updateReading(
+    req.user.id,
+    req.validated.params.id,
+    req.validated.body,
+  );
+  res.json({ reading });
+});
 
-async function remove(req, res, next) {
-  try {
-    const readingId = validateIdParam(req.params.id);
-    await readingsService.deleteReading(req.user.id, readingId);
-    res.status(204).end();
-  } catch (err) {
-    next(err);
-  }
-}
+const remove = asyncHandler(async (req, res) => {
+  await readingsService.deleteReading(req.user.id, req.validated.params.id);
+  res.status(204).end();
+});
 
-async function chart(req, res, next) {
-  try {
-    const month = validateMonth(req.query.month);
-    const data = await readingsService.getMonthlyChartData(req.user.id, month);
-    res.json({ month, data });
-  } catch (err) {
-    next(err);
-  }
-}
+const chart = asyncHandler(async (req, res) => {
+  const { month } = req.validated.query;
+  const data = await readingsService.getMonthlyChartData(req.user.id, month);
+  res.json({ month, data });
+});
 
 module.exports = { list, create, update, remove, chart };

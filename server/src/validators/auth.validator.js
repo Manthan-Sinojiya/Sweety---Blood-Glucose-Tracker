@@ -16,20 +16,4 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required.').max(128),
 }).strict();
 
-/**
- * Parse `schema` with the given `data`.
- * On failure, throws an error that the centralised error handler recognises.
- */
-function validate(schema, data) {
-  const result = schema.safeParse(data);
-  if (!result.success) {
-    const message = result.error.errors[0].message;
-    const err = new Error(message);
-    err.isValidation = true;
-    err.status = 400;
-    throw err;
-  }
-  return result.data;
-}
-
-module.exports = { registerSchema, loginSchema, validate };
+module.exports = { registerSchema, loginSchema };

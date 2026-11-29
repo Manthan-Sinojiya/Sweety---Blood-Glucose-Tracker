@@ -1,12 +1,12 @@
-// src/config/db.js – single shared pg Pool instance
+// src/config/db.js – Shared PostgreSQL connection pool
 const { Pool } = require('pg');
+const env = require('./env');
 
-// Use TEST_DATABASE_URL when running tests, otherwise DATABASE_URL
-const connectionString =
-  process.env.NODE_ENV === 'test'
-    ? process.env.TEST_DATABASE_URL
-    : process.env.DATABASE_URL;
-
-const pool = new Pool({ connectionString });
+const pool = new Pool({
+  connectionString: env.DB_CONNECTION_STRING,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000,
+});
 
 module.exports = pool;
