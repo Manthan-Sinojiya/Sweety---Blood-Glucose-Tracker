@@ -5,11 +5,12 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
-  const [name,     setName]     = useState('');
-  const [email,    setEmail]    = useState('');
-  const [password, setPassword] = useState('');
-  const [error,    setError]    = useState('');
-  const [loading,  setLoading]  = useState(false);
+  const [name,         setName]         = useState('');
+  const [email,        setEmail]        = useState('');
+  const [password,     setPassword]     = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error,        setError]        = useState('');
+  const [loading,      setLoading]      = useState(false);
   const { login } = useAuth();
   const navigate  = useNavigate();
 
@@ -17,7 +18,14 @@ export default function Register() {
     e.preventDefault();
     setError('');
 
-    // Basic client-side check
+    if (!name.trim()) {
+      setError('Please enter your name.');
+      return;
+    }
+    if (!email.trim()) {
+      setError('Please enter your email.');
+      return;
+    }
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
@@ -25,13 +33,12 @@ export default function Register() {
 
     setLoading(true);
     try {
-      // Register then auto-login
       await api.post('/auth/register', { name, email, password });
       const { data } = await api.post('/auth/login', { email, password });
       login(data);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      setError(err.response?.data?.message || 'Could not create account. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -40,48 +47,71 @@ export default function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h2>🍬 Create your account</h2>
+        <div className="auth-header">
+          <div className="auth-logo" aria-hidden="true">💧</div>
+          <h2>Sweety</h2>
+          <p className="auth-tagline">Track your blood sugar easily</p>
+        </div>
+
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-row">
-            <label htmlFor="name">Name</label>
+            <label htmlFor="register-name">Name</label>
             <input
-              id="name"
+              id="register-name"
               type="text"
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
               required
             />
           </div>
+
           <div className="form-row">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="register-email">Email</label>
             <input
-              id="email"
+              id="register-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               required
             />
           </div>
+
           <div className="form-row">
-            <label htmlFor="password">Password <small>(min 6 chars)</small></label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-              required
-            />
+            <label htmlFor="register-password">Password (at least 6 characters)</label>
+            <div className="password-field">
+              <input
+                id="register-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Choose a password"
+                required
+              />
+              <button
+                type="button"
+                className="btn-toggle-pw"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </div>
-          {error && <p className="form-error">{error}</p>}
-          <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-            {loading ? 'Creating account…' : 'Create account'}
+
+          {error && <div className="form-error" role="alert">{error}</div>}
+
+          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
+            {loading ? 'Please wait...' : 'Create Account'}
           </button>
         </form>
+
         <p className="auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
+          Already have an account? <Link to="/login">Log in</Link>
         </p>
       </div>
     </div>

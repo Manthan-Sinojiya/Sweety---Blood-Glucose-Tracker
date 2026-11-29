@@ -199,3 +199,23 @@ a:hover { text-decoration: underline; }
 .benefit-icon { font-size: 1.25rem; flex-shrink: 0; }
 .home-actions { display: flex; flex-direction: column; gap: .75rem; }
 .btn-lg { padding: .8rem 1.25rem; font-size: 1.05rem; text-align: center; min-height: 48px; }
+
+/* ── Auth header & password toggle ─────────────────────────────────────────── */
+.auth-header { text-align: center; margin-bottom: 1.5rem; }
+.auth-logo { font-size: 2.25rem; margin-bottom: .25rem; }
+.auth-header h2 { margin-bottom: .25rem; font-size: 1.65rem; }
+.auth-tagline { color: var(--muted); font-size: 1rem; }
+.password-field { display: flex; gap: .5rem; align-items: stretch; }
+.password-field input { flex: 1; min-width: 0; }
+.btn-toggle-pw {
+  padding: 0 .9rem;
+  min-height: 44px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-toggle-pw:hover { border-color: var(--brand); }

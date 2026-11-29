@@ -4,24 +4,42 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 
+function friendlyAuthError(err) {
+  const msg = err.response?.data?.message || '';
+  if (err.response?.status === 401 || /invalid email or password/i.test(msg)) {
+    return 'Wrong email or password.';
+  }
+  return msg || 'Something went wrong. Please try again.';
+}
+
 export default function Login() {
-  const [email,    setEmail]    = useState('');
-  const [password, setPassword] = useState('');
-  const [error,    setError]    = useState('');
-  const [loading,  setLoading]  = useState(false);
+  const [email,        setEmail]        = useState('');
+  const [password,     setPassword]     = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error,        setError]        = useState('');
+  const [loading,      setLoading]      = useState(false);
   const { login } = useAuth();
   const navigate  = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    if (!email.trim()) {
+      setError('Please enter your email.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter your password.');
+      return;
+    }
+
     setLoading(true);
     try {
       const { data } = await api.post('/auth/login', { email, password });
-      login(data); // stores token + user in context + localStorage
+      login(data);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
+      setError(friendlyAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -30,40 +48,58 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h2>🍬 Sign in to Sweety</h2>
+        <div className="auth-header">
+          <div className="auth-logo" aria-hidden="true">💧</div>
+          <h2>Sweety</h2>
+          <p className="auth-tagline">Track your blood sugar easily</p>
+        </div>
+
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-row">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="login-email">Email</label>
             <input
-              id="email"
+              id="login-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               required
             />
           </div>
+
           <div className="form-row">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-              required
-            />
+            <label htmlFor="login-password">Password</label>
+            <div className="password-field">
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                type="button"
+                className="btn-toggle-pw"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </div>
-          {error && <p className="form-error">{error}</p>}
-          <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-            {loading ? 'Signing in…' : 'Sign in'}
+
+          {error && <div className="form-error" role="alert">{error}</div>}
+
+          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>
+            {loading ? 'Please wait...' : 'Log In'}
           </button>
         </form>
+
         <p className="auth-footer">
-          Don't have an account? <Link to="/register">Register</Link>
-        </p>
-        <p className="demo-hint">
-          Demo: <strong>demo@sweety.com</strong> / <strong>Demo@123</strong>
+          New here? <Link to="/register">Create an account</Link>
         </p>
       </div>
     </div>
