@@ -6,7 +6,7 @@ const request = require('supertest');
 const app = require('../src/app');
 const pool = require('../src/config/db');
 
-let tokenA, tokenB, userAId;
+let tokenA, tokenB;
 
 // Helper to create a user and return their JWT
 async function createUser(name, email) {
@@ -23,10 +23,6 @@ beforeAll(async () => {
 
   tokenA = await createUser('UserA', 'usera@test.com');
   tokenB = await createUser('UserB', 'userb@test.com');
-
-  // Get userA's id for isolation tests
-  const { rows } = await pool.query("SELECT id FROM users WHERE email='usera@test.com'");
-  userAId = rows[0].id;
 });
 
 afterAll(async () => {

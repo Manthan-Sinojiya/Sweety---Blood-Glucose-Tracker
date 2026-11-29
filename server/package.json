@@ -9,7 +9,10 @@
     "test": "jest --runInBand --forceExit",
     "db:init": "node -e \"require('dotenv').config(); const { Pool } = require('pg'); const fs = require('fs'); const pool = new Pool({ connectionString: process.env.DATABASE_URL }); pool.query(fs.readFileSync('./src/db/schema.sql','utf8')).then(()=>{ console.log('Schema applied.'); pool.end(); }).catch(e=>{ console.error(e); process.exit(1); });\"",
     "seed": "node src/db/seed.js",
-    "checklist": "node -e \"const fs=require('fs');const s=fs.readFileSync('../CHECKLIST.md','utf8');const d=(s.match(/- \\[x\\]/gi)||[]).length;const t=(s.match(/- \\[[ x]\\]/gi)||[]).length;console.log(d+'/'+t+' complete ('+Math.round(d/t*100)+'%)');\""
+    "checklist": "node -e \"const fs=require('fs');const s=fs.readFileSync('../CHECKLIST.md','utf8');const d=(s.match(/- \\[x\\]/gi)||[]).length;const t=(s.match(/- \\[[ x]\\]/gi)||[]).length;console.log(d+'/'+t+' complete ('+Math.round(d/t*100)+'%)');\"",
+    "lint": "eslint index.js src tests",
+    "lint:fix": "eslint --fix index.js src tests",
+    "format": "prettier --write \"index.js\" \"src/**/*.js\" \"tests/**/*.js\""
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -24,8 +27,11 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.2",
     "jest": "^29.7.0",
     "nodemon": "^3.1.4",
+    "prettier": "^3.10.1",
     "supertest": "^7.0.0"
   },
   "jest": {
