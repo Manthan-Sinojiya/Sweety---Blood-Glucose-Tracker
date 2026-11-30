@@ -277,6 +277,12 @@ a:hover {
   font-size: 1.35rem !important;
   font-weight: 700;
   min-height: 54px !important;
+  -moz-appearance: textfield;
+}
+.input-big::-webkit-outer-spin-button,
+.input-big::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .form-error {

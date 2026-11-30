@@ -113,6 +113,7 @@ export default function ReadingForm({
         className="input-big"
         value={value}
         onChange={(e) => setValue(e.target.value)}
+        onWheel={(e) => e.currentTarget.blur()}
         placeholder="e.g. 110"
         hint="Normal range: 70–140"
         required

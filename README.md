@@ -235,7 +235,23 @@ All error responses: `{ "message": "..." }`
 
 ## Screenshots
 
-> _Add updated screenshots for: Landing page (`/`), zero-scroll Login/Register, Dashboard, and Reports + Monthly Chart._
+### Landing Page
+![Sweety Landing Page](./docs/screenshots/01-landing-page.jpg)
+
+### Login
+![Sweety Login](./docs/screenshots/02-login.jpg)
+
+### Registration
+![Sweety Registration](./docs/screenshots/03-registration.jpg)
+
+### Dashboard
+![Sweety Dashboard](./docs/screenshots/04-dashboard.png)
+
+### Reading Add
+![Sweety Add Reading](./docs/screenshots/05-reading-add.png)
+
+### Report & Chart
+![Sweety Report and Chart](./docs/screenshots/06-report-chart.png)
 
 ---
 
