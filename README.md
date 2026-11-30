@@ -10,6 +10,29 @@ Sweety lets users log up to four blood-glucose readings per day (morning / after
 
 ---
 
+## Live Demo
+
+- **Live URL:** https://sweety-blood-glucose-tracker-56kz.onrender.com
+- **Demo login:** `demo@sweety.com` / `Demo@123`
+- > Hosted on Render's free plan, so the first load may take 30-60 seconds while the server wakes up.
+
+---
+
+## Features
+
+- **Authentication:** Register and login with `bcrypt`-hashed passwords, JWT protection on all `/api/readings` and `/api/reports` routes, and strict per-user data isolation (`404` for other users' IDs).
+- **Readings CRUD:** Add, view, edit, and delete blood glucose readings across 4 daily slots (`Morning (fasting)`, `After breakfast`, `After lunch`, `After dinner`).
+- **Validation Rules (enforced on server & mirrored on client):**
+  - Missing value: `"Please enter a glucose value."`
+  - Out of range (whole number 40–600): `"Value must be between 40 and 600 mg/dl."`
+  - Duplicate slot on same date: `"You already have a(n) <Slot> reading for this date."`
+  - More than 4 readings in a day: `"You can add only 4 readings per day."`
+  - Future date: `"Date cannot be in the future."`
+- **Reports:** Daily (with reading list), Month-to-date, and Previous-month summaries showing Highest, Lowest, Average (1 decimal), and Count.
+- **Friendly Empty States:** Clear messages when no readings exist for a day, report period, or chart month.
+
+---
+
 ## Architecture
 
 ### Folder Structure
